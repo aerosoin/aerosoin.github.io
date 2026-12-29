@@ -209,6 +209,11 @@
   @media (max-width:1100px) { .d3 { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dc:last-child { grid-column:1 / -1; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; } }
   @media (max-width:860px) { .dh h1 { font-size:22px; } .dh .seg { width:100%; } .dh .seg button { flex:1 1 auto; padding:8px 4px; font-size:13px; } #dash .acts { gap:8px; } #dash .act { flex-direction:row; align-items:center; padding:10px; gap:9px; } #dash .act .bub { width:32px; height:32px; }
     .d3 { display:flex; flex-direction:column; gap:12px; align-items:stretch; } .d3 .dc { display:contents; } .o1 { order:1; } .o2 { order:2; } .o3 { order:3; } .o4 { order:4; } .o5 { order:5; } .o6 { order:6; } .o7 { order:7; } .o8 { order:8; } .o9 { order:9; } .o10 { order:10; } .o11 { order:11; } .o12 { order:12; } .o13 { order:13; } .o14 { order:14; } .o15 { order:15; } #dash .c, #dash #live .card { padding:16px; } }
+  /* ajouter une vente */
+  .dhl { display:flex; align-items:center; gap:14px; flex-wrap:wrap; } dialog.sale { border:0; border-radius:20px; padding:0; width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; color:var(--ink); box-shadow:0 30px 80px rgba(15,27,51,.35); } dialog.sale::backdrop { background:rgba(15,27,51,.55); } .sale form { display:grid; gap:14px; padding:22px; }
+  .sale .sh { display:flex; justify-content:space-between; align-items:center; } .sale h2 { margin:0; font-size:20px; } .sale .x { border:0; background:#f1f3f7; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; } .sale .two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; } .sale .in input, .sale .in select { font-size:16px; } .sale #sNote { margin-top:-6px; }
+  .stc { border:0; padding:0; margin:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } .stc legend { font-weight:600; font-size:13px; padding:0; margin-bottom:6px; } .stc label { position:relative; cursor:pointer; } .stc input { position:absolute; opacity:0; } .stc span { display:flex; align-items:center; justify-content:center; text-align:center; height:100%; min-height:46px; padding:8px; border:1.5px solid var(--line); border-radius:12px; font-weight:600; font-size:14px; } .stc input:checked + span { border-color:var(--navy); background:#eef2fb; } .stc input:focus-visible + span { outline:3px solid var(--brand); outline-offset:2px; }
+  .sale .tot { background:#f4f6fa; border-radius:14px; padding:14px 16px; } .sale .tot > div { display:flex; justify-content:space-between; align-items:baseline; } .sale .tot > div b { font-size:24px; letter-spacing:-.5px; } .sale .tot small { display:block; color:var(--muted); margin-top:3px; } .sale .err:empty { display:none; } .sale .err { color:var(--red); font-weight:600; }
   /* version aérée */
   #dash { --gap:24px; } main:has(#dash:not([hidden])) { max-width:1240px; padding-top:32px; } .dh { margin-bottom:24px; }
   .e1 { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:24px; margin-bottom:24px; } .e2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; align-items:stretch; margin-top:24px; }
@@ -554,7 +559,7 @@ function renderDash() {
   const recent = all.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5), pname = id => esc((DATA.products.find(p => p.id === id) || { name: id }).name);
   const vt = n => n + " visiteur" + (n > 1 ? "s" : ""), cm = n => n + " commande" + (n > 1 ? "s" : "");
   $("#dash").innerHTML = `
-    <div class="dh"><h1>Tableau de bord</h1><div class="seg" id="seg">${[["today", "Aujourd'hui"], ["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="dh"><div class="dhl"><h1>Tableau de bord</h1><button class="btn primary sm" id="addSale2">＋ Ajouter une vente</button></div><div class="seg" id="seg">${[["today", "Aujourd'hui"], ["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div></div>
     ${canInstall() ? `<button class="btn ghost sm" id="install2" style="margin-bottom:12px">${icon("dl")}Installer l'appli sur ce téléphone</button>` : ""}
     <div class="e1">
       ${card("ca", "Chiffre d'affaires", fcfa(s.ca), ch(s.ca, P(x => x.ca)), `<p class="none">${{ today: "aujourd'hui, comparé à hier à la même heure", 7: "ces 7 jours, comparé aux 7 jours d'avant", 30: "ces 30 jours, comparé aux 30 jours d'avant", month: "ce mois, comparé au mois dernier", all: "depuis le début" }[period]}</p><p class="ben">Bénéfice estimé <b>${fcfa(s.profit)}</b></p>` + curve("chart", buckets(period, DATA.orders.filter(o => o.status === "Livrée").map(o => [T(o), o.total])), fcfa, 0, 620))}
@@ -573,6 +578,7 @@ function renderDash() {
 ${card("o14", "Chiffre d'affaires par ville", "", "", best(ci).map(([k, n]) => row(esc(k), fcfa(n), ps ? ch(n, pci[k] || 0) : "")).join("") || none("Aucune vente livrée sur cette période."))}
 ${card("o15", "Calcul du bénéfice", "", "", row("Chiffre d'affaires", fcfa(s.ca)) + row("Coût d'achat", "− " + fcfa(s.cost)) + row("Livraisons gratuites", "− " + fcfa(s.deliv)) + row("Bénéfice estimé", fcfa(s.profit)) + `<label class="f" style="margin-top:12px"><span>Coût moyen d'une livraison gratuite</span><div class="in"><input id="deliv" type="number" min="0" value="${delivCost}"><span class="unit">FCFA</span></div></label>${s.noCost ? `<p class="err" style="margin:10px 0 0">${s.noCost} article(s) livré(s) sans coût d'achat : ajoute le coût dans « Produits ».</p>` : ""}`)}
     </div></details>`;
+  $("#addSale2").onclick = addSale;
   $("#more").ontoggle = e => { moreOpen = e.target.open; };
   drawLive();
   $("#seg").querySelectorAll("button").forEach(b => b.onclick = () => { period = b.dataset.p; renderDash(); });
@@ -606,7 +612,7 @@ function renderOrders() {
     .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 200);
   $("#orders").innerHTML = `
     <div class="head"><div><h1>Commandes</h1><p>${all.length} commande(s) au total.</p></div>
-      <button class="btn ghost" id="exportO">${icon("dl")}Exporter (Excel)</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="addSale">＋ Ajouter une vente</button><button class="btn ghost" id="exportO">${icon("dl")}Exporter (Excel)</button></div></div>
     <div class="toolbar"><div class="search">${icon("search")}<input id="search" placeholder="Nom, téléphone, produit, numéro…" value="${esc(search)}"></div></div>
     <div class="chips" style="margin-bottom:4px">${["Toutes", ...STATUTS].map(x => `<button data-s="${x}" class="${x === statusFilter ? "on" : ""}">${x} · ${x === "Toutes" ? all.length : counts[x]}</button>`).join("")}</div>
     ${list.map(o => `<div class="card order">
@@ -617,7 +623,7 @@ function renderOrders() {
       <div class="muted">${esc(o.name)} · ${esc(o.city)}${o.country && o.country !== "Bénin" ? ", " + esc(o.country) : ""}${o.district ? " · " + esc(o.district) : ""}${o.payment ? " · " + esc(o.payment) : ""}</div>
       <div class="actions"><details class="msgs"><summary class="btn wa sm">WhatsApp client ▾</summary><div class="menu">${clientMsgs(o).map(([t, d, m]) => `<a target="_blank" href="https://wa.me/${esc(String(o.phone).replace(/\D/g, ""))}?text=${encodeURIComponent(m)}">${t}<small>${d}</small></a>`).join("")}</div></details>
         <a class="btn liv sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(courierMsg(o))}">${icon("truck")}Envoyer au livreur</a>
-        <a class="btn ghost sm" href="tel:${esc(o.phone)}">${icon("phone")}Appeler</a>
+        ${o.phone ? `<a class="btn ghost sm" href="tel:${esc(o.phone)}">${icon("phone")}Appeler</a>` : ""}
         <button class="btn danger sm" data-del="${esc(o.number)}" style="margin-left:auto" title="Supprimer la commande">${icon("trash")}Supprimer</button></div>
       <div class="stbtns">${STBTN.filter(([x]) => x !== "Nouvelle" || o.status !== "Nouvelle").map(([x, t, ic]) => `<button class="stb s-${x}${x === o.status ? " on" : ""}" data-n="${esc(o.number)}" data-st="${x}"${x === o.status ? " disabled" : ""}>${icon(ic)}${x === o.status ? STDONE[x] : t}</button>`).join("")}</div></div>`).join("") || `<div class="card empty">Aucune commande${statusFilter !== "Toutes" ? " « " + statusFilter + " »" : ""}.</div>`}
     <details style="margin-top:16px"><summary class="muted" style="cursor:pointer">Importer un historique de commandes</summary>
@@ -643,7 +649,7 @@ function renderOrders() {
       toast(e.message === "Action inconnue" ? "Suppression pas encore activée : il faut installer la nouvelle version du programme Google." : e.message);
     }
   });
-  $("#exportO").onclick = exportOrders;
+  $("#exportO").onclick = exportOrders; $("#addSale").onclick = addSale;
   document.querySelectorAll(".msgs").forEach(d => d.addEventListener("toggle", () => { if (d.open) document.querySelectorAll(".msgs[open]").forEach(x => { if (x !== d) x.open = false; }); d.closest(".order").classList.toggle("menu-open", d.open); }));
   document.addEventListener("click", e => { if (!e.target.closest(".msgs")) document.querySelectorAll(".msgs[open]").forEach(x => x.open = false); });
   $("#imp").onchange = async e => {
@@ -651,6 +657,50 @@ function renderOrders() {
     try { const r = await call("importOrders", { orders: JSON.parse(await f.text()) }); toast(`${r.added} commande(s) importée(s)`); await load(); }
     catch (err) { toast("Import impossible : " + err.message); }
   };
+}
+
+// ---------- ajouter une vente faite en direct (WhatsApp, téléphone, main à main) ----------
+// utilise l'action « importOrders » du programme Google : un même numéro n'est jamais enregistré deux fois
+const benPhone = v => { const d = String(v).replace(/[^\d+]/g, ""); return !d ? "" : d[0] === "+" ? d : d.startsWith("00") ? "+" + d.slice(2) : /^01\d{8}$/.test(d) ? "+229" + d : /^\d{8}$/.test(d) ? "+22901" + d : /^229\d{8,10}$/.test(d) ? "+" + d : d; };
+function addSale() {
+  const ps = DATA.products.filter(p => p.price !== null && p.price !== undefined && p.price !== "").slice().sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  if (!ps.length) return toast("Ajoute d'abord un produit avec un prix.");
+  const now = new Date(), z = n => String(n).padStart(2, "0"), ymd = `${now.getFullYear()}-${z(now.getMonth() + 1)}-${z(now.getDate())}`;
+  const num = `AE-${ymd.slice(2).replace(/-/g, "")}-V${z(now.getHours())}${z(now.getMinutes())}${z(now.getSeconds())}`;
+  const d = document.createElement("dialog"); d.className = "sale"; d.setAttribute("aria-label", "Ajouter une vente");
+  d.innerHTML = `<form novalidate><div class="sh"><h2>Ajouter une vente</h2><button type="button" class="x" aria-label="Fermer">✕</button></div>
+    <label class="f"><span>Produit</span><div class="in"><select name="p"><option value="">Choisis le produit…</option>${ps.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div></label>
+    <div class="two"><label class="f"><span>Quantité</span><div class="in"><input name="q" type="number" inputmode="numeric" min="1" max="999" value="1"></div></label>
+      <label class="f"><span>Prix d'un article</span><div class="in"><input name="u" type="number" inputmode="numeric" min="0" placeholder="0"><span class="unit">FCFA</span></div></label></div>
+    <div class="small muted" id="sNote">Tu peux changer le prix : celui de la boutique ne bouge pas.</div>
+    <div class="two"><label class="f"><span>Nom du client</span><div class="in"><input name="n" autocomplete="off" placeholder="Ex. Barthélemy"></div></label>
+      <label class="f"><span>Téléphone (facultatif)</span><div class="in"><input name="t" type="tel" autocomplete="off" placeholder="01 XX XX XX XX"></div></label></div>
+    <div class="two"><label class="f"><span>Ville</span><div class="in"><input name="c" list="sCities" autocomplete="off" placeholder="Ex. Cotonou"></div><datalist id="sCities">${["Cotonou", "Abomey-Calavi", "Porto-Novo", "Ouidah", "Bohicon", "Parakou"].map(x => `<option value="${x}">`).join("")}</datalist></label>
+      <label class="f"><span>Quartier (facultatif)</span><div class="in"><input name="k" autocomplete="off"></div></label></div>
+    <fieldset class="stc"><legend>Où en est la vente ?</legend><label><input type="radio" name="s" value="Confirmée" checked><span>🚚 À livrer</span></label><label><input type="radio" name="s" value="Livrée"><span>✅ Déjà livrée et payée</span></label></fieldset>
+    <label class="f"><span>Date de la vente</span><div class="in"><input name="d" type="date" value="${ymd}" max="${ymd}"></div></label>
+    <div class="tot" id="sTot"></div><div class="err" id="sErr" role="alert"></div>
+    <button class="btn primary" type="submit" style="width:100%">Enregistrer la vente</button></form>`;
+  document.body.append(d); const f = d.querySelector("form"), E = f.elements, err = d.querySelector("#sErr");
+  const prod = () => ps.find(p => p.id === E.p.value);
+  const calc = () => { const p = prod(), q = Math.floor(+E.q.value) || 0, u = E.u.value === "" ? NaN : +E.u.value, rem = p && q >= 2 && u === +p.price ? 500 : 0, tot = q * u - rem, free = FREE.includes(E.c.value.trim().toLowerCase()), cost = p && p.cost !== null && p.cost !== undefined && p.cost !== "" ? +p.cost : null; return { p, q, u, rem, tot, free, cost }; };
+  const draw = () => { const { p, q, u, rem, tot, free, cost } = calc();
+    d.querySelector("#sNote").textContent = p && u !== +p.price && !isNaN(u) ? `Prix de la boutique : ${fcfa(p.price)}. Il ne change pas.` : "Tu peux changer le prix : celui de la boutique ne bouge pas.";
+    d.querySelector("#sTot").innerHTML = !p || !q || isNaN(u) ? `<span class="muted">Choisis le produit pour voir le total.</span>` : `<div><span>Total à payer</span><b>${fcfa(tot)}</b></div>${rem ? `<small>Remise de 500 FCFA comprise, comme sur la boutique.</small>` : ""}<small>${cost === null ? "Bénéfice inconnu : ajoute le prix d'achat du produit dans « Produits »." : `Bénéfice estimé : <b>${fcfa(tot - cost * q - (free ? delivCost : 0))}</b>${free ? " (livraison comptée)" : ""}`}</small>`; };
+  E.p.onchange = () => { const p = prod(); E.u.value = p ? p.price : ""; draw(); }; f.oninput = e => { if (e.target !== E.p) draw(); err.textContent = ""; };
+  d.querySelector(".x").onclick = () => d.close(); d.onclose = () => d.remove();
+  f.onsubmit = async e => {
+    e.preventDefault(); const { p, q, u, tot, cost } = calc(), bad = (m, el) => { err.textContent = m; el.focus(); };
+    if (!p) return bad("Choisis le produit.", E.p); if (q < 1) return bad("Mets une quantité d'au moins 1.", E.q); if (isNaN(u) || u < 0 || tot < 0) return bad("Mets le prix de vente.", E.u);
+    if (!E.n.value.trim()) return bad("Mets le nom du client.", E.n); if (!E.d.value || E.d.value > ymd) return bad("Vérifie la date.", E.d);
+    const b = f.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Enregistrement…";
+    const o = { number: num, date: (E.d.value === ymd ? now : new Date(E.d.value + "T12:00:00")).toISOString(), status: E.s.value, productId: p.id, product: p.name, quantity: q, unitPrice: u, total: tot, unitCost: cost, name: E.n.value.trim(), phone: benPhone(E.t.value), country: "Bénin", city: E.c.value.trim(), district: E.k.value.trim(), payment: "À la livraison", source: "vente directe", note: u !== +p.price ? `Prix accordé : ${u} F au lieu de ${p.price} F` : "" };
+    try { await call("importOrders", { orders: [o] }); }
+    catch (x) { b.disabled = false; b.textContent = "Réessayer"; err.textContent = "La vente n'est pas enregistrée : " + x.message; return; }
+    if (!DATA.orders.some(y => y.number === num)) DATA.orders.push(o);
+    d.close(); toast(`Vente de ${o.name} enregistrée`); statusFilter = "Toutes"; search = ""; renderOrders(); renderDash(); badges();
+  };
+  draw(); d.showModal();
 }
 
 const firstName = n => String(n || "").trim().split(/\s+/)[0] || "";
