@@ -757,6 +757,7 @@ async function sendOrder(lines, info, cid) {
 }
 const cartId = () => { let cid = store.get("aero_cid"); if (!cid) { cid = "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); store.set("aero_cid", cid); } return cid; };
 function orderDone(o, lines, info) {
+  step("cmd:" + String(o.num).split(",")[0].trim(), lines.length === 1 ? lines[0].p.id : "panier");
   try { localStorage.removeItem("aero_cid"); } catch {}
   store.set("aero_last", { num: o.num, total: o.total, abroad: o.abroad, phone: info.phone, city: info.city, lines: lines.map(l => ({ name: l.p.name, q: l.q, t: lineTotal(l.p, l.q) })), link: wa(o.msg) });
   location.hash = "#/merci";
@@ -803,7 +804,7 @@ function cartPage() {
 
 function wireCart() {
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { cart = cart.filter(l => l.id !== b.dataset.del); saveCart(); render(); });
-  document.querySelectorAll("select[data-id]").forEach(s => s.onchange = () => { cart.find(l => l.id === s.dataset.id).q = +s.value; saveCart(); render(); });
+  document.querySelectorAll("select[data-id]").forEach(s => s.onchange = () => { cart.find(l => l.id === s.dataset.id).q = +s.value; step("q:" + s.value, s.dataset.id); saveCart(); render(); });
   const f = $("#f"); if (!f) return;
   const abroad = () => f.pays.value !== "BJ";
   const ville = () => abroad() ? f.autre.value.trim() : (f.ville.value || f.autre.value.trim());
@@ -819,6 +820,7 @@ function wireCart() {
   // ---- panier non terminé : enregistré dès que le numéro est complet, pour pouvoir aider le client ----
   const cid = cartId();
   let lastSent = "", tmr = null;
+  stepForm(f, "panier", () => fullPhone(f.tel.value, f.ind.value), cid);
   const snapshot = () => {
     const phone = fullPhone(f.tel.value, f.ind.value); if (!phone || !cart.length) return null;
     const c = PAYS.find(x => x[0] === f.pays.value);
@@ -836,6 +838,7 @@ function wireCart() {
   f.onsubmit = async e => {
     e.preventDefault();
     const err = $("#err"), phone = fullPhone(f.tel.value, f.ind.value);
+    const manque = f.nom.value.trim().length < 2 ? "nom" : !phone ? "tel" : !ville() ? "ville" : f.quartier.value.trim().length < 2 ? "adr" : ""; step(manque ? "err:" + manque : "env", "panier");
     if (f.nom.value.trim().length < 2) return err.textContent = "Indiquez votre nom.";
     if (!phone) return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi.";
     if (!ville()) return err.textContent = "Indiquez votre ville.";
@@ -846,6 +849,7 @@ function wireCart() {
     const info = { name: f.nom.value.trim(), phone, country, city: ville(), district: f.quartier.value.trim(), payment };
     const o = await sendOrder(lines, info, cid);
     if (!o.saved) {
+      step("fail");
       // aucun enregistrement possible : on ne perd pas la commande, le client l'envoie lui-même
       go.disabled = false; go.textContent = label;
       err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(o.msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
@@ -872,6 +876,8 @@ function wireExpress(p) {
   $("#take2").onclick = () => { $("#qty").value = "2"; $("#qty").dispatchEvent(new Event("change")); f.scrollIntoView({ behavior: "smooth", block: "center" }); };
   // client qui commence sans finir : enregistré dans « Paniers » dès que le numéro est complet
   const cid = cartId(); let lastSent = "", tmr = null;
+  stepForm(f, p.id, () => fullPhone(f.tel.value, f.ind.value), cid);
+  $("#qty").addEventListener("change", () => step("q:" + qty(), p.id));
   const sendCart = beacon => {
     const phone = fullPhone(f.tel.value, f.ind.value); if (!API || !phone) return;
     const body = JSON.stringify({ action: "cart", id: cid, name: f.nom.value.trim(), phone, country: "Bénin", city: ville(), district: f.quartier.value.trim(), items: [{ productId: p.id, quantity: qty() }] });
@@ -886,6 +892,7 @@ function wireExpress(p) {
   f.onsubmit = async e => {
     e.preventDefault();
     const err = $("#xerr"), phone = fullPhone(f.tel.value, f.ind.value);
+    const manque = f.nom.value.trim().length < 2 ? "nom" : !phone ? "tel" : !ville() ? "ville" : f.quartier.value.trim().length < 2 ? "adr" : ""; step(manque ? "err:" + manque : "env", p.id);
     if (f.nom.value.trim().length < 2) { f.nom.focus(); return err.textContent = "Indiquez votre nom."; }
     if (!phone) { f.tel.focus(); return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi."; }
     if (!ville()) { f.autre.focus(); return err.textContent = "Indiquez votre ville."; }
@@ -895,6 +902,7 @@ function wireExpress(p) {
     const info = { name: f.nom.value.trim(), phone, country: "Bénin", city: ville(), district: f.quartier.value.trim(), payment: "À la livraison" };
     const o = await sendOrder(lines, info, cid);
     if (!o.saved) {
+      step("fail");
       go.disabled = false; go.textContent = label;
       err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(o.msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
       return;
@@ -943,11 +951,30 @@ const SOURCE = (() => {
   try { sessionStorage.setItem("aero_src", s); } catch {}
   return s;
 })();
+// ---- étapes suivies en direct dans l'admin : on envoie seulement l'étape (« écrit son nom »), jamais ce qui est tapé ----
+let stepLast = "", stepCount = 0;
+const stepPage = () => { const h = location.hash; return h.startsWith("#/p/") ? decodeURIComponent(h.slice(4)) : h.startsWith("#/panier") ? "panier" : h.startsWith("#/merci") ? "merci" : ""; };
+function step(code, pid = stepPage()) {
+  const k = code + pid; if (!API || k === stepLast || stepCount >= 80) return;
+  try { if (localStorage.getItem("aero_code")) return; } catch {}
+  const vid = store.get("aero_vid"); if (!vid) return; stepLast = k; stepCount++;
+  const body = JSON.stringify({ action: "visit", visitor: vid, page: "produit", productId: pid, source: "~" + code, device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur" });
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })))) fetch(API, { method: "POST", body, keepalive: true }).catch(() => {}); } catch {}
+}
+function stepForm(f, pid, phone, cid) {
+  const done = new Set(), once = c => { if (!done.has(c)) { done.add(c); step(c, pid); } };
+  const on = e => { const c = { nom: "nom", tel: "tel", ville: "ville", autre: "ville", quartier: "adr" }[e.target.name]; if (c) once(c); if (phone()) once("pan:" + cid); };
+  f.addEventListener("input", on); f.addEventListener("change", on);
+}
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (a) step("wa"); }, true);
+document.addEventListener("visibilitychange", () => step(document.visibilityState === "hidden" ? "off" : "on"));
+addEventListener("pagehide", () => step("off"));
 let lastTracked = null;
 function track(h) {
   if (!API || h === lastTracked) return; lastTracked = h;
   try { if (localStorage.getItem("aero_code")) return; } catch {}   // tes propres visites (admin connecté) ne comptent pas
   let vid = store.get("aero_vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set("aero_vid", vid); }
+  stepLast = "";
   const page = h.startsWith("#/p/") ? "produit" : h.startsWith("#/panier") ? "panier" : h.startsWith("#/merci") ? "merci" : h.startsWith("#/c/") ? "categorie" : h.startsWith("#/recherche") ? "recherche" : "accueil";
   const body = JSON.stringify({ action: "visit", visitor: vid, page, productId: page === "produit" ? decodeURIComponent(h.slice(4)) : "", source: SOURCE,
     device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur" });
@@ -969,12 +996,12 @@ function render() {
       const main = $("#mainImg");
       document.querySelectorAll(".thumbs img").forEach(t => { const show = () => { main.src = p.images[+t.dataset.i]; document.querySelectorAll(".thumbs img").forEach(x => x.classList.toggle("on", x === t)); }; t.onmouseenter = show; t.onclick = show; });
       wireReview(p);
-      $("#mainImg").onclick = () => openLightbox(p.images, Math.max(0, p.images.indexOf($("#mainImg").getAttribute("src"))), p.name);
-      document.querySelectorAll("#track img").forEach((im, k) => im.onclick = () => openLightbox(p.images, k, p.name));
+      $("#mainImg").onclick = () => step("photo") || openLightbox(p.images, Math.max(0, p.images.indexOf($("#mainImg").getAttribute("src"))), p.name);
+      document.querySelectorAll("#track img").forEach((im, k) => im.onclick = () => step("photo") || openLightbox(p.images, k, p.name));
       mobileBar(p);
       const tr = $("#track"); tr.onscroll = () => { $("#dots").textContent = Math.round(tr.scrollLeft / tr.clientWidth) + 1 + " / " + p.images.length; };
       if (p.price) {
-        $("#addBtn").onclick = () => { const q = +$("#qty").value; addToCart(p.id, q); const im = [...document.querySelectorAll(".main-img, #track img")].find(x => x.offsetWidth); flyToCart(im); setTimeout(() => toast(p, q), 500); };
+        $("#addBtn").onclick = () => { const q = +$("#qty").value; addToCart(p.id, q); step("add:" + q, p.id); const im = [...document.querySelectorAll(".main-img, #track img")].find(x => x.offsetWidth); flyToCart(im); setTimeout(() => toast(p, q), 500); };
         const waLink = () => { const q = +$("#qty").value; $("#waBuy").href = wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × ${q} : ${fcfa(lineTotal(p, q))}\nPaiement à la livraison. Merci de me recontacter.`); };
         $("#qty").addEventListener("change", waLink); waLink();
         wireExpress(p);
