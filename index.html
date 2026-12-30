@@ -969,6 +969,11 @@ function stepForm(f, pid, phone, cid) {
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (a) step("wa"); }, true);
 document.addEventListener("visibilitychange", () => step(document.visibilityState === "hidden" ? "off" : "on"));
 addEventListener("pagehide", () => step("off"));
+// mots tapés dans la recherche : envoyés à la validation, ou après une courte pause (beaucoup touchent une suggestion sans valider)
+// le « ? » devant le mot évite que Google Sheets le prenne pour une formule
+let typedQ = "", typedT = null;
+const stepSearch = (code, q) => { if (q && PRODUITS.length) step(code + ":" + searchProducts(q, "").length, "?" + q.replace(/\s+/g, " ").slice(0, 70)); };
+$("#q").addEventListener("input", () => { typedQ = $("#q").value.trim(); clearTimeout(typedT); const q = typedQ; if (q.length >= 3) typedT = setTimeout(() => stepSearch("tape", q), 1500); });
 let lastTracked = null;
 function track(h) {
   if (!API || h === lastTracked) return; lastTracked = h;
@@ -1022,6 +1027,7 @@ function render() {
   } else if (h.startsWith("#/recherche")) {
     const sp = new URLSearchParams(h.split("?")[1] || ""), q = sp.get("q") || "", c = sp.get("c") || "";
     const ps = searchProducts(q, c);
+    if (q && q === typedQ && PRODUITS.length) { clearTimeout(typedT); stepSearch("rech", q); typedQ = ""; }
     $("#q").value = q; $("#scat").value = c;
     v.innerHTML = listing(q ? `Résultats pour « ${q} »` : (c || "Tous nos produits"), ps, `${ps.length} résultat${ps.length > 1 ? "s" : ""}`) +
       (!ps.length && PRODUITS.length ? `<section class="panel"><h2>Découvrez nos produits</h2><div class="row">${PRODUITS.slice(0, 10).map(card).join("")}</div></section>` : "");

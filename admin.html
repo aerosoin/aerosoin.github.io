@@ -213,6 +213,7 @@
   .live-h .btn { margin-left:12px; } #liveBig { position:fixed; inset:0; z-index:90; background:var(--bg); overflow:auto; overscroll-behavior:contain; } body.big { overflow:hidden; }
   .lb-top { position:sticky; top:0; z-index:2; background:var(--navy); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:12px; } .lb-top h2 { margin:0; font-size:20px; } .lb-top .small { color:#b9c5dc; } .lb-top button { margin-left:auto; border:0; border-radius:10px; background:rgba(255,255,255,.14); color:#fff; font-weight:700; padding:11px 16px; cursor:pointer; } .lb-top button:hover { background:rgba(255,255,255,.24); }
   .lb-in { max-width:1240px; margin:0 auto; padding:24px; } .lb-k { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; } .lb-k > div { background:#fff; border:1px solid #eceff4; border-radius:16px; padding:16px 18px; } .lb-k b { display:block; font-size:30px; letter-spacing:-1px; line-height:1.1; } .lb-k span { color:var(--muted); font-size:13.5px; }
+  .lb-q { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; background:#fff; border:1px solid #eceff4; border-radius:16px; padding:14px 18px; font-size:14px; } .lb-q span { background:#eef2fb; border-radius:99px; padding:6px 12px; overflow-wrap:anywhere; } .lb-q .zero { background:var(--red-soft); color:#a32020; }
   .lb-in .chips { margin:20px 0 16px; } .lb-g { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; } .lb-c { background:#fff; border:1px solid #eceff4; border-radius:16px; padding:18px 20px; min-width:0; } .lb-c.now { border-color:#9fdcae; box-shadow:0 0 0 3px rgba(10,172,35,.08); } .lb-c.won { border-color:#f2b705; }
   .lb-h { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .lb-h b { font-size:16px; } .lb-h .live-dot { flex:none; } .lb-h .muted { margin-left:auto; font-size:13px; white-space:nowrap; } .lb-from { color:var(--muted); font-size:13.5px; margin:4px 0 12px; }
   .lb-p { display:flex; gap:12px; align-items:center; background:#f6f7fa; border-radius:12px; padding:10px 12px; } .lb-p img { width:52px; height:52px; border-radius:9px; object-fit:cover; flex:none; background:#fff; } .lb-p b { display:block; overflow-wrap:anywhere; } .lb-p span { font-size:14px; } .lb-p .do { color:#0b7a43; font-weight:700; } .lb-p .do.gone { color:var(--muted); }
@@ -519,6 +520,7 @@ function evText(v) {
   const s = String(v[4] || ""), p = pInfo(v[3]), nm = p ? p.name : "un produit";
   if (s[0] !== "~") { const [e, t] = livePlace(v); return [e, t, v[2] === "produit" ? "A ouvert : " + nm : v[2] === "panier" ? "A ouvert la page de commande" : v[2] === "merci" ? "Commande terminée" : t]; }
   const [c, a = ""] = s.slice(1).split(":");
+  if (c === "rech" || c === "tape") { const m = "« " + String(v[3]).replace(/^\?/, "") + " »", r = +a ? ` (${a} résultat${a > 1 ? "s" : ""})` : " (aucun résultat)"; return ["🔎", (c === "rech" ? "Cherche " : "Tape ") + m + r, (c === "rech" ? "A cherché " : "A tapé ") + m + r]; }
   return { nom: ["✍️", "Écrit son nom", "A commencé à écrire son nom"], tel: ["📞", "Écrit son numéro", "A commencé à écrire son numéro"], ville: ["📍", "Choisit sa ville", "A choisi sa ville"], adr: ["🏠", "Écrit son adresse", "A commencé à écrire son adresse"],
     q: ["🔢", "Choisit la quantité : " + a, "A choisi la quantité : " + a], add: ["🛒", `A mis ${a} article${a > 1 ? "s" : ""} au panier`, `A mis ${a} × ${nm} au panier`], photo: ["🖼️", "Regarde les photos", "A agrandi les photos"], wa: ["💬", "Est passé sur WhatsApp", "A touché le bouton WhatsApp"],
     err: ["⚠️", "A voulu commander : il manque " + (CHAMP[a] || "une information"), "A touché « Commander », mais il manquait " + (CHAMP[a] || "une information")], env: ["📤", "Envoie sa commande", "A touché « Commander »"], fail: ["❌", "Sa commande n'est pas partie", "La commande n'est pas partie (connexion)"],
@@ -537,6 +539,7 @@ function journeys(from) {
       const s = String(v[4] || ""), c = s[0] === "~" ? s.slice(1).split(":")[0] : "", a = s.split(":")[1] || "";
       if (v[3] && pInfo(v[3])) { if (v[3] !== j.prod) j.qty = 0; j.prod = v[3]; j.first = j.first || v[3]; if (j.stage < 2) j.stage = 2; }
       if (c === "off") { off = true; continue; } off = false; if (c === "on" || c === "pan") { if (c === "pan") j.cart = (DATA.carts || []).find(x => x.id === a) || j.cart; continue; }
+      if (v[2] === "recherche" && cur && /^~rech/.test(cur[4]) && v[0] - cur[0] < 15000) continue;   // la page arrive parfois juste après le mot
       cur = v; if (c === "q" || c === "add") j.qty = +a || 1;
       if (["nom", "tel", "ville", "adr", "err", "env"].includes(c) || v[2] === "panier") j.stage = Math.max(j.stage, 3); if (c === "adr" || c === "env") j.stage = Math.max(j.stage, 4);
       if (c === "cmd" || v[2] === "merci") { j.stage = 5; j.won = v[0]; if (c === "cmd") j.order = orders.find(o => o.number === a) || j.order; }
@@ -554,7 +557,7 @@ function openBig() {
 function closeBig(back) { if (!bigOpen()) return; $("#liveBig").remove(); document.body.classList.remove("big"); if (back) history.back(); }
 addEventListener("popstate", () => closeBig(false)); addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen()) closeBig(true); });
 function bigCard(j) {
-  const p = pInfo(j.prod), f = pInfo(j.first), [e, now] = evText(j.cur), hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), who = j.order || j.cart, name = who && who.name, all = bigAll.has(j.id), list = j.ev.slice().reverse(), shown = all ? list : list.slice(0, 5);
+  const p = pInfo(j.prod), f = pInfo(j.first), [e, now] = evText(j.cur), hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), who = j.order || j.cart, name = who && who.name, all = bigAll.has(j.id), list = j.ev.filter(v => v[2] !== "recherche" || !j.ev.some(x => /^~rech/.test(x[4]) && Math.abs(x[0] - v[0]) < 15000)).reverse(), shown = all ? list : list.slice(0, 5);
   return `<article class="lb-c${j.on ? " now" : ""}${j.stage === 5 ? " won" : ""}"><div class="lb-h"><span class="live-dot ${j.on ? "on" : ""}"></span><b>${name ? esc(name) : "Visiteur " + j.n}</b>${j.stage === 5 ? `<span class="chip c-Livrée">A commandé</span>` : ""}<span class="muted">${j.on ? "sur le site" : "parti"} · ${ago(j.last)}</span></div>
     <div class="lb-from">${j.src === "Direct" ? "Arrivé directement" : "Venu de <b>" + esc(j.src) + "</b>"} à ${hm(j.t0)}${f ? " pour : " + esc(f.name) : ""} · ${j.dev === "Ordinateur" ? "ordinateur" : "téléphone"}</div>
     <div class="lb-p">${p && p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : ""}<div><b>${p ? esc(p.name) + (j.qty ? " × " + j.qty : "") : "Pas encore de produit"}</b><span class="do${j.on ? "" : " gone"}">${e} ${j.on ? "" : "Dernière étape : "}${esc(now)}</span></div></div>
@@ -563,13 +566,21 @@ function bigCard(j) {
     <ul class="lb-t">${shown.map(v => { const [x, , t] = evText(v); return `<li><time>${hm(v[0])}</time><span>${x} ${esc(t)}</span></li>`; }).join("")}</ul>
     ${list.length > 5 ? `<button class="lb-more" data-bigall="${esc(j.id)}">${all ? "Réduire" : `Voir tout son parcours (${list.length} étapes)`}</button>` : ""}</article>`;
 }
+// mots cherchés aujourd'hui, une fois par visiteur ; ce qui est tapé avant la validation du même mot est ignoré
+function bigSearches() {
+  const by = new Map(), m = new Map(), from = day0();
+  for (const v of (DATA.steps || []).slice().sort((a, b) => a[0] - b[0])) { const k = String(v[4]).slice(1).split(":"); if (v[0] < from || (k[0] !== "rech" && k[0] !== "tape")) continue; const w = String(v[3]).replace(/^\?/, ""), l = by.get(v[1]) || by.set(v[1], []).get(v[1]), p = l[l.length - 1]; if (p && w.toLowerCase().startsWith(p.w.toLowerCase())) l.pop(); l.push({ w, r: +k[1] || 0 }); }
+  for (const l of by.values()) for (const w of new Set(l.map(x => x.w.toLowerCase()))) { const x = l.find(y => y.w.toLowerCase() === w), g = m.get(w) || m.set(w, { w: x.w, r: x.r, n: 0 }).get(w); g.n++; g.r = x.r; }
+  const top = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 12); if (!top.length) return "";
+  return `<div class="lb-q"><b>🔎 Recherches d'aujourd'hui</b>${top.map(x => `<span class="${x.r ? "" : "zero"}">${esc(x.w)}${x.n > 1 ? " × " + x.n : ""}${x.r ? "" : " · pas trouvé"}</span>`).join("")}</div>`;
+}
 function drawBig() {
   const el = $("#liveBig"); if (!el) return; const top = el.scrollTop, js = journeys(day0()), on = js.filter(j => j.on), form = js.filter(j => j.stage >= 3 && j.stage < 5), won = js.filter(j => j.stage === 5);
   const F = { now: ["En ce moment", on], day: ["Aujourd'hui", js], form: ["Formulaire commencé", form], won: ["Ont commandé", won] }, list = F[bigFilter][1].slice().sort((a, b) => b.on - a.on || b.last - a.last);
   const k = (n, a, b) => `<div><b>${n}</b><span>${n > 1 ? b : a}</span></div>`;
   el.innerHTML = `<div class="lb-top"><span class="live-dot ${on.length ? "on" : ""}"></span><div><h2>En direct</h2><span class="small">mis à jour à ${new Date(liveAt).toLocaleTimeString("fr-FR")}</span></div><button id="bigX">✕ Réduire</button></div>
     <div class="lb-in"><div class="lb-k">${k(on.length, "personne sur le site", "personnes sur le site")}${k(js.length, "visiteur aujourd'hui", "visiteurs aujourd'hui")}${k(form.length, "a commencé le formulaire sans finir", "ont commencé le formulaire sans finir")}${k(won.length, "a commandé aujourd'hui", "ont commandé aujourd'hui")}</div>
-    <div class="chips">${Object.entries(F).map(([id, [t, l]]) => `<button data-bigf="${id}" class="${id === bigFilter ? "on" : ""}">${t} · ${l.length}</button>`).join("")}</div>
+    ${bigSearches()}<div class="chips">${Object.entries(F).map(([id, [t, l]]) => `<button data-bigf="${id}" class="${id === bigFilter ? "on" : ""}">${t} · ${l.length}</button>`).join("")}</div>
     ${list.length ? `<div class="lb-g">${list.slice(0, 60).map(bigCard).join("")}</div>${list.length > 60 ? `<p class="muted">Les 60 plus récents sont affichés.</p>` : ""}` : `<div class="card empty">${bigFilter === "now" ? "Personne sur le site en ce moment. Laisse cette page ouverte : elle se met à jour toute seule." : "Personne pour l'instant."}</div>`}</div>`;
   el.scrollTop = top; $("#bigX").onclick = () => closeBig(true);
   el.querySelectorAll("[data-bigf]").forEach(b => b.onclick = () => { bigFilter = b.dataset.bigf; drawBig(); });
