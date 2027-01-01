@@ -743,7 +743,7 @@ function renderOrders() {
   document.addEventListener("click", e => { if (!e.target.closest(".msgs")) document.querySelectorAll(".msgs[open]").forEach(x => x.open = false); });
   $("#imp").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { const r = await call("importOrders", { orders: JSON.parse(await f.text()) }); toast(`${r.added} commande(s) importée(s)`); await load(); }
+    try { const list = JSON.parse(await f.text()); list.forEach(o => known && known.add(String(o.number))); const r = await call("importOrders", { orders: list }); toast(`${r.added} commande(s) importée(s)`); await load(); }
     catch (err) { toast("Import impossible : " + err.message); }
   };
 }
@@ -784,6 +784,7 @@ function addSale() {
     if (!E.n.value.trim()) return bad("Mets le nom du client.", E.n); if (!E.d.value || E.d.value > ymd) return bad("Vérifie la date.", E.d);
     const b = f.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Enregistrement…";
     const o = { number: num, date: (E.d.value === ymd ? now : new Date(E.d.value + "T12:00:00")).toISOString(), status: E.s.value, productId: p.id, product: p.name, quantity: q, unitPrice: u, total: tot, unitCost: cost, name: E.n.value.trim(), phone: benPhone(E.t.value), country: "Bénin", city: E.c.value.trim(), district: E.k.value.trim(), payment: "À la livraison", source: "vente directe", note: u !== +p.price ? `Prix accordé : ${u} F au lieu de ${p.price} F` : "" };
+    if (known) known.add(num);
     try { await call("importOrders", { orders: [o] }); }
     catch (x) { b.disabled = false; b.textContent = "Réessayer"; err.textContent = "La vente n'est pas enregistrée : " + x.message; return; }
     if (!DATA.orders.some(y => y.number === num)) DATA.orders.push(o);
