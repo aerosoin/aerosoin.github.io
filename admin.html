@@ -239,6 +239,7 @@
   .o-p { display:flex; flex-wrap:wrap; gap:6px; margin-top:13px; } .o-p button { border:1px solid #d5dbe5; border-radius:99px; padding:7px 12px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; color:#111827; } .o-p button:not(.on) { background:#fff; } .o-p button:not(.on):hover:not(:disabled) { background:#f3f4f6; } .o-p button.on { border-color:transparent; cursor:default; color:#fff; } .o-p button.b-Confirmée.on { color:#1f1600; }
   .o-x { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; padding-top:12px; border-top:1px solid var(--line); }
   @media (max-width:1100px) { .ogrid { grid-template-columns:minmax(0, 1fr); } } @media (max-width:480px) { .ogrid .order { padding:16px; } .o-in { grid-template-columns:112px minmax(0, 1fr); } .o-b { padding:0 10px; } }
+  .ogrid.still .order { animation:none; }
   /* bon de livraison */
   #bon { position:fixed; inset:0; z-index:95; background:var(--bg); overflow:auto; padding:16px; } #bon .bb { max-width:720px; margin:0 auto 14px; display:flex; justify-content:space-between; gap:10px; } #bon article { max-width:720px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; } #bon .bh { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding-bottom:14px; } #bon .bh p, #bon .bg p { margin:2px 0; } #bon .r { text-align:right; } #bon .bg { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; } #bon h4 { margin:0 0 4px; font-size:12px; text-transform:uppercase; color:var(--muted); }
   #bon table { width:100%; border-collapse:collapse; } #bon th, #bon td { padding:10px 4px; border-bottom:1px solid var(--line); text-align:left; } #bon th { font-size:12px; color:var(--muted); } #bon .tt td { border:0; font-size:18px; font-weight:800; } #bon .bs { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:64px; } #bon .bs p { border-top:1px solid #9ca3af; padding-top:8px; margin:0; }
@@ -377,7 +378,8 @@ function setTitle() { const n = groups(DATA.orders).filter(o => o.status === "No
 async function quietRefresh() {
   if (!CODE) return;
   try {
-    const d = await call("data"), CATS = window.AEROSOIN_CATS || {};
+    const since = Date.now(), d = await call("data"), CATS = window.AEROSOIN_CATS || {};
+    keepStatus(d.orders, since);
     const fresh = d.orders.filter(o => known && !known.has(o.number));
     const changed = JSON.stringify(d.orders) !== JSON.stringify(DATA.orders) || JSON.stringify(d.reviews || []) !== JSON.stringify(DATA.reviews);
     const cartsChanged = JSON.stringify(d.carts || null) !== JSON.stringify(DATA.carts || null);
@@ -419,8 +421,8 @@ $("#install").onclick = async () => {
   else if (isIOS) alert("Pour installer l'admin sur ton iPhone :\n1. Appuie sur le bouton Partager (carré avec une flèche) en bas de Safari\n2. Choisis « Sur l'écran d'accueil »\n3. Appuie sur « Ajouter »");
 };
 async function load(msg) {
-  try { const d = await call("data"); const CATS = window.AEROSOIN_CATS || {};
-    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: d.orders, reviews: d.reviews || [], carts: d.carts }; setVisits(d.visits); renderAll(); syncExtra(); if (msg) toast("Données à jour"); }
+  try { const since = Date.now(), d = await call("data"); const CATS = window.AEROSOIN_CATS || {};
+    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: keepStatus(d.orders, since), reviews: d.reviews || [], carts: d.carts }; setVisits(d.visits); renderAll(); syncExtra(); if (msg) toast("Données à jour"); }
   catch (e) { toast(e.message); }
 }
 function go(t) {
@@ -777,6 +779,28 @@ function openBon(o) {
   document.body.append(d); document.body.classList.add("bon"); d.focus();
 }
 
+// ---------- changement de statut : affiché tout de suite, enregistré en arrière-plan ----------
+const stWait = new Map();   // numéro → { want: statut voulu, saved: dernier statut confirmé par le Google Sheets }
+const putStatus = (list, n, st) => list.forEach(o => { if (o.number === n) o.status = st; });
+const stDone = new Map();   // numéro → { st, at } : enregistrés depuis peu
+// des données lues avant la fin d'un enregistrement (demandées à « since ») ne doivent pas ramener l'ancien statut
+function keepStatus(list, since) {
+  for (const [n, d] of stDone) if (d.at >= since) putStatus(list, n, d.st);
+  for (const [n, w] of stWait) putStatus(list, n, w.want);
+  return list;
+}
+function showStatus() { renderOrders(); $("#orders .ogrid").classList.add("still"); badges(); setTimeout(renderDash, 0); }
+async function changeStatus(n, st) {
+  const o = DATA.orders.find(x => x.number === n); if (!o || o.status === st) return;
+  const w = stWait.get(n) || { saved: o.status, busy: false }; w.want = st; stWait.set(n, w);
+  putStatus(DATA.orders, n, st); showStatus(); toast(`${n} : ${st}`);
+  if (w.busy) return;   // un envoi est déjà parti : la boucle ci-dessous enverra le dernier choix
+  w.busy = true;
+  try { while (w.saved !== w.want) { const s = w.want; await call("setStatus", { number: n, status: s }); w.saved = s; stDone.set(n, { st: s, at: Date.now() }); } stWait.delete(n); }
+  catch (e) { stWait.delete(n); putStatus(DATA.orders, n, w.saved); showStatus(); toast(`${n} n'est pas enregistrée, statut remis à « ${w.saved} » : ${e.message}`); }
+}
+addEventListener("beforeunload", e => { if (stWait.size) e.preventDefault(); });
+
 // ---------- commandes ----------
 function renderOrders() {
   srcMap = visitSources();
@@ -796,14 +820,10 @@ function renderOrders() {
       <input type="file" id="imp" accept=".json,application/json" style="margin-top:8px;max-width:100%"><div class="muted small">Fichier .json fourni par Claude. Les commandes déjà présentes sont ignorées.</div></details>`;
   $("#orders").querySelectorAll(".chips button").forEach(b => b.onclick = () => { statusFilter = b.dataset.s; renderOrders(); });
   const si = $("#search"); si.oninput = () => { search = si.value; const p = si.selectionStart; renderOrders(); const n = $("#search"); n.focus(); n.setSelectionRange(p, p); };
-  $("#orders").querySelectorAll(".o-p [data-n]").forEach(b => b.onclick = async () => {
-    const n = b.dataset.n, st = b.dataset.st, ls = DATA.orders.filter(x => x.number === n), old = ls[0].status;
-    if ((st === "Annulée") && !confirm(`Annuler la commande ${n} ?`)) return;
-    b.closest(".o-p").querySelectorAll("button").forEach(x => x.disabled = true);
-    ls.forEach(l => l.status = st);
-    try { await call("setStatus", { number: n, status: st }); toast(`${n} : ${st}`); }
-    catch (e) { ls.forEach(l => l.status = old); toast(e.message); }
-    renderOrders(); renderDash(); badges();
+  $("#orders").querySelectorAll(".o-p [data-n]").forEach(b => b.onclick = () => {
+    const n = b.dataset.n, st = b.dataset.st;
+    if (st === "Annulée" && !confirm(`Annuler la commande ${n} ?`)) return;
+    changeStatus(n, st);
   });
   $("#orders").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     const n = b.dataset.del, g = groups(DATA.orders).find(o => o.number === n);
