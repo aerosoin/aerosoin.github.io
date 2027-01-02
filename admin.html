@@ -227,6 +227,15 @@
   .live-row { padding:13px 0; } .live-n { margin:12px 0; }
   @media (max-width:1050px) { .e1 { grid-template-columns:1fr; } #dash .todo2 .acts { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (max-width:860px) { main:has(#dash:not([hidden])) { padding-top:20px; } .dh { margin-bottom:18px; } .e1, .e2 { grid-template-columns:minmax(0, 1fr); gap:18px; } .e1 { margin-bottom:18px; } .e2 { margin-top:18px; } #dash .c, #dash #live .card { padding:20px; } .ca .bigl b { font-size:42px; } #dash .todo2 .acts { gap:12px; } #dash .todo2 .act { padding:14px; flex-direction:column; align-items:flex-start; gap:10px; } #dash .todo2 .act .bub { width:38px; height:38px; } }
+  /* tableau de bord : chiffres clés */
+  .dh { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; } .dh h1 { margin:0; font-size:26px; letter-spacing:-.5px; } .dsub { margin:3px 0 0; color:var(--muted); font-size:14px; } .dhr { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:24px; } .kpi { background:#fff; border:1px solid #e7eaf0; border-radius:16px; padding:20px 22px; min-width:0; container-type:inline-size; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; } .kh { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; min-height:20px; color:#4b5563; font-weight:600; font-size:14px; } .kh .ic { color:#8a94a6; }
+  .kpi > b { display:block; margin:14px 0 10px; font-size:clamp(20px, 14.5cqw, 32px); line-height:1.1; font-weight:700; letter-spacing:-.03em; white-space:nowrap; font-variant-numeric:tabular-nums; } .kpi p { margin:0; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:13px; color:var(--muted); } .kpi .ch { font-size:12.5px; border-radius:6px; padding:2px 7px; } .kpi .ch.up { background:#e7f6ed; } .kpi .ch.down { background:#fdecec; } .kpi .ch.flat { background:#f1f3f6; } .kpi .warn { color:#a15c00; font-weight:600; }
+  .kpi.main { background:var(--navy); border-color:var(--navy); color:#fff; } .kpi.main .kh, .kpi.main p { color:#c3cde0; } .kpi.main .kh .ic { color:var(--gold); } .kpi.main .ch.up { background:rgba(74,222,128,.16); color:#86efac; } .kpi.main .ch.down { background:rgba(248,113,113,.18); color:#fca5a5; } .kpi.main .ch.flat { background:rgba(255,255,255,.12); color:#dbe3f1; }
+  .evo header { align-items:center; flex-wrap:wrap; } .tabs { display:flex; gap:4px; flex-wrap:wrap; } .tabs button { border:0; background:none; border-radius:8px; padding:8px 11px; font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer; } .tabs button:hover { background:#f3f5f9; } .tabs button[aria-pressed="true"] { background:#eaf1fc; color:#1552b0; } .tabs button:focus-visible { outline:3px solid #93b4f5; }
+  .cv .ln.old { stroke-dasharray:4 5; } .leg { justify-content:flex-start; } .leg i.o { height:0; width:16px; border-radius:0; background:none; border-top:2px dashed #b6bfcc; vertical-align:3px; }
+  .rw.bar i { grid-column:1 / -1; height:5px; border-radius:3px; background:var(--series-1); margin-top:1px; }
+  @media (max-width:1180px) { .kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } } @media (max-width:860px) { .kpis { gap:12px; margin-bottom:18px; } .kpi { padding:15px 16px; } .kpi > b { margin:10px 0 8px; } .dhr { width:100%; } .dhr .btn { width:100%; } .tabs { width:100%; } .tabs { gap:2px; } .tabs button { padding:8px 7px; font-size:12.5px; } .kh { min-height:36px; line-height:1.25; } }
   /* fiches de commande */
   .ogrid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; margin-top:12px; } .ogrid .order { margin:0; padding:20px; gap:0; border-radius:22px; align-content:start; } .ogrid .empty { grid-column:1 / -1; }
   .o-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; } .o-num { color:var(--muted); font-size:13px; } .o-top h3 { margin:2px 0 0; font-size:18px; overflow-wrap:anywhere; } .o-tags { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex:none; }
@@ -328,7 +337,7 @@ const fcfa = n => fmt(n) + " F";
 const icon = (n, cls = "ic") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 let CODE = store.get("aero_code") || "", DATA = { products: [], orders: [], reviews: [] };
-let period = "30", statusFilter = "Toutes", search = "", tab = "dash";
+let evo = "ca", period = "30", statusFilter = "Toutes", search = "", tab = "dash";
 let delivCost = Number(store.get("aero_deliv") || 1250);
 
 function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
@@ -476,14 +485,15 @@ function buckets(p, items) {
 }
 const PNAMES = { today: ["Hier", "Aujourd'hui"], 7: ["7 jours d'avant", "Ces 7 jours"], 30: ["30 jours d'avant", "Ces 30 jours"], month: ["Mois dernier", "Ce mois"], all: ["", "Par mois"] };
 const curves = {}; let moreOpen = false;
-function curve(id, b, show, int, wide = 440) {
-  const W = innerWidth < 700 ? 330 : wide; curves[id] = { b, show, W }; const all = b.cur, mx = Math.max(...all);
-  if (!mx) return `<div class="nochart">Rien pour l'instant sur cette période.</div>`;
-  const H = innerWidth < 700 ? 170 : 200, L = 38, B = 22, n = b.labels.length, e = Math.pow(10, Math.floor(Math.log10(mx))), k = [1, 2, 4, 5, 8, 10].find(q => q * e >= mx), top = Math.max(int ? 2 : 1, k * e), steps = k === 5 ? 5 : top === 2 ? 2 : 4;
-  const x = i => L + 6 + (n > 1 ? i / (n - 1) : .5) * (W - L - 14), y = v => H - B - v / top * (H - B - 8), P = a => a.map((v, i) => [x(i), y(v)]);
-  let g = ""; for (let i = 0; i <= steps; i++) { const v = top * i / steps; if (int && v % 1) continue; g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#edf0f4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7280">${v >= 1000 ? fmt1(v / 1000) + " k" : fmt1(v)}</text>`; }
+function curve(id, b, show, int, wide = 440, old = false) {
+  const W = innerWidth < 700 ? 330 : wide; curves[id] = { b, show, W }; const all = old && b.prev ? b.cur.concat(b.prev) : b.cur, mx = Math.max(0, ...all), mn = Math.min(0, ...all);
+  if (!mx && !mn) return `<div class="nochart">Rien pour l'instant sur cette période.</div>`;
+  const H = innerWidth < 700 ? 170 : old ? 262 : 200, L = 38, B = 22, n = b.labels.length, big = Math.max(mx, -mn), e = Math.pow(10, Math.floor(Math.log10(big))), k = [1, 2, 4, 5, 8, 10].find(q => q * e >= big), top = Math.max(int ? 2 : 1, k * e), steps = k === 5 ? 5 : top === 2 ? 2 : 4, un = top / steps, lo = mn < 0 ? -Math.ceil(-mn / un) * un : 0, hi = mx ? top : un;
+  const x = i => L + 6 + (n > 1 ? i / (n - 1) : .5) * (W - L - 14), y = v => H - B - (v - lo) / (hi - lo) * (H - B - 8), P = a => a.map((v, i) => [x(i), y(v)]);
+  let g = ""; for (let v = lo; v <= hi + un / 2; v += un) { if (int && v % 1) continue; g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#edf0f4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7280">${Math.abs(v) >= 1000 ? fmt1(v / 1000) + " k" : fmt1(v)}</text>`; }
   const ev = Math.max(1, Math.round((n - 1) / (W > 500 ? 7 : 4))); for (let i = 0; i < n; i += ev) g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${i + ev >= n && i > 0 ? "end" : "middle"}" font-size="11" fill="#6b7280">${b.labels[i]}</text>`;
-  const c = P(b.cur), l = c[c.length - 1]; if (c.length > 1) g += `<path d="${smooth(c)} L${l[0]},${H - B} L${c[0][0]},${H - B} Z" fill="var(--series-1)" opacity=".09"/><path d="${smooth(c)}" class="ln"/>`;
+  if (old && b.prev && b.prev.length > 1) g += `<path d="${smooth(P(b.prev.slice(0, n)))}" class="ln old"/>`;
+  const c = P(b.cur), l = c[c.length - 1]; if (c.length > 1) g += `<path d="${smooth(c)} L${l[0]},${y(0)} L${c[0][0]},${y(0)} Z" fill="var(--series-1)" opacity=".09"/><path d="${smooth(c)}" class="ln"/>`;
   g += `<circle cx="${l[0]}" cy="${l[1]}" r="4" fill="var(--series-1)" stroke="#fff" stroke-width="2"/><line class="cx" y1="8" y2="${H - B}" stroke="#9ca3af" opacity="0"/>`;
   return `<div class="cv" id="${id}" data-l="${L + 6}" data-w="${W - L - 14}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe">${g}</svg><div class="tip"></div></div>`;
 }
@@ -655,11 +665,26 @@ function renderDash() {
   const seen = new Set(), vis = (DATA.visits || []).filter(v => { const k = day0(new Date(v[0])) + v[1]; return seen.has(k) ? false : seen.add(k); }).map(v => [v[0], 1]);
   const recent = all.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5), pname = id => esc((DATA.products.find(p => p.id === id) || { name: id }).name);
   const vt = n => n + " visiteur" + (n > 1 ? "s" : ""), cm = n => n + " commande" + (n > 1 ? "s" : "");
+  const kpi = (cls, ic, label, big, d, note) => `<section class="kpi ${cls}"><div class="kh"><span>${label}</span>${icon(ic)}</div><b>${big}</b><p>${d}<span>${note}</span></p></section>`;
+  const liv = () => DATA.orders.filter(o => o.status === "Livrée");
+  // mêmes règles que le bénéfice du haut : vente − prix d'achat − livraison offerte
+  const gains = () => [...liv().map(o => [T(o), o.total - (costOf(o) || 0) * o.quantity]), ...groups(liv()).filter(g => FREE.includes(String(g.city).trim().toLowerCase())).map(g => [T(g), -delivCost])];
+  const EVO = { ca: ["Chiffre d'affaires", () => liv().map(o => [T(o), o.total]), fcfa, 0], net: ["Bénéfice net", gains, fcfa, 0], liv: ["Livraisons", () => groups(liv()).map(g => [T(g), 1]), cm, 1] };
+  const jour = (t, y) => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}) });
+  const span = ([a, b]) => period === "all" ? "Depuis le début" : period === "today" ? jour(b, 1) : `Du ${jour(a, new Date(a).getFullYear() !== new Date(b).getFullYear())} au ${jour(b, 1)}`;
   $("#dash").innerHTML = `
-    <div class="dh"><div class="dhl"><h1>Tableau de bord</h1><button class="btn primary sm" id="addSale2">＋ Ajouter une vente</button></div><div class="seg" id="seg">${[["today", "Aujourd'hui"], ["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="dh"><div class="dhl"><div><h1>Tableau de bord</h1><p class="dsub">${span(r)}</p></div></div><div class="dhr"><div class="seg" id="seg">${[["today", "Aujourd'hui"], ["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div><button class="btn primary" id="addSale2">${icon("plus")}Ajouter une vente</button></div></div>
     ${canInstall() ? `<button class="btn ghost sm" id="install2" style="margin-bottom:12px">${icon("dl")}Installer l'appli sur ce téléphone</button>` : ""}
+    <div class="kpis">
+      ${kpi("main", "money", "Chiffre d'affaires", fcfa(s.ca), ch(s.ca, P(x => x.ca)), "ventes livrées")}
+      ${kpi("", "trend", "Bénéfice net", fcfa(s.profit), ch(s.profit, P(x => x.profit)), s.noCost ? `<span class="warn">${s.noCost} article${s.noCost > 1 ? "s" : ""} sans prix d'achat</span>` : s.ca ? `${Math.round(s.profit / s.ca * 100)} % de marge, hors pub` : "hors pub")}
+      ${kpi("", "truck", "Commandes livrées", fmt(s.livG.length), ch(s.livG.length, P(x => x.livG.length)), `sur ${fmt(s.gs.length)} reçue${s.gs.length > 1 ? "s" : ""}`)}
+      ${kpi("", "bag", "Panier moyen", fcfa(avg(s)), ch(avg(s), P(avg)), "par commande livrée")}
+    </div>
     <div class="e1">
-      ${card("ca", "Chiffre d'affaires", fcfa(s.ca), ch(s.ca, P(x => x.ca)), `<p class="none">${{ today: "aujourd'hui, comparé à hier à la même heure", 7: "ces 7 jours, comparé aux 7 jours d'avant", 30: "ces 30 jours, comparé aux 30 jours d'avant", month: "ce mois, comparé au mois dernier", all: "depuis le début" }[period]}</p><p class="ben">Bénéfice estimé <b>${fcfa(s.profit)}</b></p>` + curve("chart", buckets(period, DATA.orders.filter(o => o.status === "Livrée").map(o => [T(o), o.total])), fcfa, 0, 620))}
+      <section class="card c evo"><header><h3>Évolution</h3><div class="tabs" role="group" aria-label="Courbe affichée">${Object.entries(EVO).map(([k, v]) => `<button data-evo="${k}" aria-pressed="${k === evo}">${v[0]}</button>`).join("")}</div></header>
+        ${curve("chart", buckets(period, EVO[evo][1]()), EVO[evo][2], EVO[evo][3], 620, true)}
+        ${pr ? `<div class="leg"><span><i></i>${PNAMES[period][1]}</span><span><i class="o"></i>${PNAMES[period][0]}</span></div>` : ""}</section>
       <div class="todo2"><h3>À faire maintenant</h3>${todayBlock()}</div>
     </div>
     <div id="live">${liveBlock()}</div>
@@ -667,17 +692,18 @@ function renderDash() {
       ${card("", "Commandes reçues", s.gs.length, ch(s.gs.length, P(x => x.gs.length)), curve("ochart", buckets(period, all.map(o => [T(o), 1])), cm, 1), "orders")}
       ${V ? card("", "Visiteurs de la boutique", fmt(V.visitors), pV ? ch(V.visitors, pV.visitors) : "", curve("vchart", buckets(period, vis), vt, 1)) : card("", "Visiteurs de la boutique", "", "", none("Le comptage démarre dès que la nouvelle version du programme Google est installée."))}
       ${card("", "Dernières commandes", "", "", recent.map(o => `<div class="rw two2"><span>${esc(o.name)}<small>${esc(o.city)} · ${new Date(o.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></span><b>${fcfa(o.total)}</b><span class="chip c-${esc(o.status)}">${esc(o.status)}</span></div>`).join("") || none("Pas encore de commande."), "orders", "Tout voir")}
-      ${card("", "Produits les plus vendus", "", "", best(u).map(([k, n]) => `<div class="rw"><span>${esc(k)}</span><b>${n} vendu${n > 1 ? "s" : ""}</b></div>`).join("") || none("Aucune vente livrée sur cette période."), "products", "Tout voir")}
+      ${card("", "Produits les plus vendus", "", "", best(u).map(([k, n], i, l) => `<div class="rw bar"><span>${esc(k)}</span><b>${n} vendu${n > 1 ? "s" : ""}</b><i style="width:${Math.max(3, n / l[0][1] * 100)}%"></i></div>`).join("") || none("Aucune vente livrée sur cette période."), "products", "Tout voir")}
     </div>
     ${alertBar()}
     <details class="more" id="more"${moreOpen ? " open" : ""}><summary>Plus de détails</summary><div class="e2">
       ${V ? card("", "D'où viennent tes visiteurs", "", "", best(V.src, 6).map(([k, n]) => `<div class="rw"><span>${esc(k)}</span><b>${fmt(n)}</b></div>`).join("") || none("Pas encore de visite.")) + card("", "Produits les plus regardés", "", "", best(V.prod).map(([k, n]) => `<div class="rw"><span>${pname(k)}</span><b>${fmt(n)}</b></div>`).join("") || none("Aucune fiche vue.")) : ""}
 ${card("o14", "Chiffre d'affaires par ville", "", "", best(ci).map(([k, n]) => row(esc(k), fcfa(n), ps ? ch(n, pci[k] || 0) : "")).join("") || none("Aucune vente livrée sur cette période."))}
-${card("o15", "Calcul du bénéfice", "", "", row("Chiffre d'affaires", fcfa(s.ca)) + row("Coût d'achat", "− " + fcfa(s.cost)) + row("Livraisons gratuites", "− " + fcfa(s.deliv)) + row("Bénéfice estimé", fcfa(s.profit)) + `<label class="f" style="margin-top:12px"><span>Coût moyen d'une livraison gratuite</span><div class="in"><input id="deliv" type="number" min="0" value="${delivCost}"><span class="unit">FCFA</span></div></label>${s.noCost ? `<p class="err" style="margin:10px 0 0">${s.noCost} article(s) livré(s) sans coût d'achat : ajoute le coût dans « Produits ».</p>` : ""}`)}
+${card("o15", "Calcul du bénéfice", "", "", row("Chiffre d'affaires", fcfa(s.ca)) + row("Coût d'achat", "− " + fcfa(s.cost)) + row("Livraisons gratuites", "− " + fcfa(s.deliv)) + row("Bénéfice net (hors pub)", fcfa(s.profit)) + `<label class="f" style="margin-top:12px"><span>Coût moyen d'une livraison gratuite</span><div class="in"><input id="deliv" type="number" min="0" value="${delivCost}"><span class="unit">FCFA</span></div></label>${s.noCost ? `<p class="err" style="margin:10px 0 0">${s.noCost} article(s) livré(s) sans coût d'achat : ajoute le coût dans « Produits ».</p>` : ""}`)}
     </div></details>`;
   $("#addSale2").onclick = addSale;
   $("#more").ontoggle = e => { moreOpen = e.target.open; };
   drawLive();
+  $("#dash").querySelectorAll("[data-evo]").forEach(b => b.onclick = () => { evo = b.dataset.evo; renderDash(); const f = $(`#dash [data-evo="${evo}"]`); if (f) f.focus({ preventScroll: true }); });
   $("#seg").querySelectorAll("button").forEach(b => b.onclick = () => { period = b.dataset.p; renderDash(); });
   document.querySelectorAll("[data-today]").forEach(b => b.onclick = () => { statusFilter = b.dataset.today; renderOrders(); go("orders"); });
   const ab = $("#alertOn"); if (ab) ab.onclick = enableAlerts;
