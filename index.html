@@ -733,7 +733,7 @@ async function sendOrder(lines, info, cid) {
   if (API) try {
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
     const post = body => fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify(body) }).then(x => x.json());
-    const r = await post({ action: "order", cartId: cid, items: lines.map(l => ({ productId: l.p.id, quantity: l.q })), ...info });
+    const r = await post({ action: "order", cartId: cid, source: SOURCE, items: lines.map(l => ({ productId: l.p.id, quantity: l.q })), ...info });
     if (r.ok) { num = r.number; saved = true; }
     else if (r.error === "Produit indisponible") {
       // ancien programme Google (sans panier) : une commande par produit

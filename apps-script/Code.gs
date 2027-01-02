@@ -7,7 +7,7 @@
 const SITE = "https://giscardgb-oss.github.io/aerosoin/";
 const P_COLS = ["ID", "Nom", "Prix", "Coût d'achat", "Actif", "Étiquette", "Points forts", "Note", "Photos", "Ordre", "Catégorie"];
 const O_COLS = ["Numéro", "Date", "Statut", "Produit ID", "Produit", "Quantité", "Prix unitaire", "Total", "Coût unitaire",
-  "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement", "Source", "Note"];
+  "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement", "Source", "Note", "Frais de livraison"];
 const STATUTS = ["Nouvelle", "Confirmée", "Livrée", "Annulée", "Injoignable"];
 const R_COLS = ["ID", "Date", "Produit ID", "Nom", "Téléphone", "Note", "Commentaire", "Statut", "Achat vérifié"];
 const R_STATUTS = ["En attente", "Publié", "Refusé"];
@@ -92,6 +92,8 @@ function upgrade_() {
   if (!sheet_("Affiliation") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Affiliation", A_COLS);
   if (!sheet_("Clics Amazon") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Clics Amazon", K_COLS);
   if (!sheet_("Visites Bon Gadget") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Visites Bon Gadget", V_COLS);
+  const co = sheet_("Commandes");
+  if (co && co.getLastColumn() < O_COLS.length) co.getRange(1, 1, 1, O_COLS.length).setValues([O_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
   const sh = sheet_("Produits");
   if (!sh || sh.getLastColumn() >= P_COLS.length) return;
   sh.getRange(1, 1, 1, P_COLS.length).setValues([P_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
@@ -176,9 +178,9 @@ function doGet(e) {
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
       .sort((a, b) => a.order - b.order)
       .map(p => { const rs = rev[p.id] || []; p.reviews = rs.slice(0, 30); p.rating = rs.length ? Math.round(rs.reduce((n, x) => n + x.rating, 0) / rs.length * 10) / 10 : 0; p.reviewCount = rs.length; return p; });
-    return json_({ ok: true, version: 7, products: list });
+    return json_({ ok: true, version: 8, products: list });
   }
-  if (action === "aff") return json_({ ok: true, version: 7, products: affProducts_(false) });
+  if (action === "aff") return json_({ ok: true, version: 8, products: affProducts_(false) });
   return json_({ ok: false, error: "Action inconnue" });
 }
 
@@ -201,13 +203,14 @@ function doPost(e) {
       case "setReview": return json_(setReview_(d.id, d.status));
       case "deleteReview": return json_(deleteReview_(d.id));
       case "setStatus": return json_(setStatus_(d.number, d.status));
+      case "setOrderInfo": return json_(setOrderInfo_(d));
       case "deleteOrder": return json_(deleteOrder_(d.number));
       case "setCart": return json_(setCart_(d.id, d.status));
       case "saveProduct": return json_(saveProduct_(d.product));
       case "deleteProduct": return json_(deleteProduct_(d.id));
       case "upload": return json_(upload_(d));
       case "importOrders": return json_(importOrders_(d.orders));
-      case "affData": return json_({ ok: true, version: 7, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
+      case "affData": return json_({ ok: true, version: 8, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
       case "affSave": return json_(affSave_(d.product));
       case "affDelete": return json_(affDelete_(d.id));
     }
@@ -292,7 +295,7 @@ function order_(d) {
     number = "AE-" + Utilities.formatDate(now, tz, "yyMMdd") + "-" + Math.floor(1000 + Math.random() * 9000);
     const rows = lines.map(l => [number, now, "Nouvelle", l.p.id, l.p.name, l.q, l.p.price, l.total, l.p.cost === null ? "" : l.p.cost,
       name, phone, String(d.country || "").slice(0, 60), String(d.city || "").slice(0, 80), String(d.district || "").slice(0, 120),
-      String(d.payment || "").slice(0, 60), "site", ""]);
+      String(d.payment || "").slice(0, 60), String(d.source || "").replace(/[^\wÀ-ÿ .-]/g, "").slice(0, 30) || "site", "", ""]);
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, O_COLS.length).setValues(rows);
   } finally { lock.releaseLock(); }
   try { cartDone_(d.cartId, phone); } catch (err) { console.error("panier", err); }
@@ -311,7 +314,7 @@ function orders_() {
     number: String(r["Numéro"]), date: r["Date"] instanceof Date ? r["Date"].toISOString() : String(r["Date"]), status: String(r["Statut"] || "Nouvelle"),
     productId: String(r["Produit ID"]), product: String(r["Produit"]), quantity: num_(r["Quantité"]) || 1, unitPrice: num_(r["Prix unitaire"]),
     total: num_(r["Total"]) || 0, unitCost: num_(r["Coût unitaire"]), name: String(r["Nom"]), phone: String(r["Téléphone"]),
-    country: String(r["Pays"]), city: String(r["Ville"]), district: String(r["Quartier"]), payment: String(r["Paiement"]), source: String(r["Source"]), note: String(r["Note"]) }));
+    country: String(r["Pays"]), city: String(r["Ville"]), district: String(r["Quartier"]), payment: String(r["Paiement"]), source: String(r["Source"]), note: String(r["Note"]), fee: num_(r["Frais de livraison"] === undefined ? "" : r["Frais de livraison"]) }));
 }
 
 function setStatus_(number, status) {
@@ -319,6 +322,18 @@ function setStatus_(number, status) {
   const sh = sheet_("Commandes"), rs = rows_(sh).filter(x => String(x["Numéro"]) === String(number));
   if (!rs.length) return { ok: false, error: "Commande introuvable" };
   rs.forEach(r => sh.getRange(r._row, O_COLS.indexOf("Statut") + 1).setValue(status));
+  return { ok: true };
+}
+
+// frais de livraison et note interne : écrits sur la première ligne de la commande
+function setOrderInfo_(d) {
+  const sh = sheet_("Commandes"), r = rows_(sh).find(x => String(x["Numéro"]) === String(d.number));
+  if (!r) return { ok: false, error: "Commande introuvable" };
+  const fee = d.fee === null || d.fee === undefined || d.fee === "" ? "" : Math.max(0, Math.round(Number(d.fee)));
+  if (fee !== "" && !isFinite(fee)) return { ok: false, error: "Frais de livraison incorrects" };
+  const note = String(d.note || "").replace(/[\r\n\t]/g, " ").trim().slice(0, 300);
+  sh.getRange(r._row, O_COLS.indexOf("Frais de livraison") + 1).setValue(fee);
+  sh.getRange(r._row, O_COLS.indexOf("Note") + 1).setValue(/^[=+@-]/.test(note) ? "'" + note : note);   // jamais une formule
   return { ok: true };
 }
 
@@ -442,7 +457,7 @@ function importOrders_(list) {
     rows.push([n, new Date(o.date), STATUTS.indexOf(o.status) >= 0 ? o.status : "Nouvelle", String(o.productId || ""), String(o.product || ""),
       Number(o.quantity) || 1, num_(o.unitPrice) === null ? "" : num_(o.unitPrice), Number(o.total) || 0, num_(o.unitCost) === null ? "" : num_(o.unitCost),
       String(o.name || ""), String(o.phone || ""), String(o.country || ""), String(o.city || ""), String(o.district || ""),
-      String(o.payment || ""), String(o.source || "ancien site"), String(o.note || "")]);
+      String(o.payment || ""), String(o.source || "ancien site"), String(o.note || ""), num_(o.fee) === null ? "" : num_(o.fee)]);
   });
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, O_COLS.length).setValues(rows);
   return { ok: true, added: rows.length, skipped: list.length - rows.length };

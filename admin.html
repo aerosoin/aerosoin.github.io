@@ -116,14 +116,6 @@
   .order .row1 { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
   .order select { border:1px solid var(--line); border-radius:9px; padding:7px 10px; font-weight:700; background:#fff; cursor:pointer; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .stbtns { display:flex; gap:6px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--line); }
-  .stb { display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:8px 12px; font-weight:700; font-size:13px; cursor:pointer; color:var(--muted); transition:background .15s, border-color .15s, color .15s, transform .1s; }
-  .stb:active { transform:scale(.96); } .stb:disabled { cursor:default; }
-  .stb.s-Confirmée:hover, .stb.s-Confirmée.on { border-color:#f2a600; color:var(--amber); background:var(--amber-soft); }
-  .stb.s-Livrée:hover, .stb.s-Livrée.on { border-color:#0aac23; color:#0b7a43; background:var(--green-soft); }
-  .stb.s-Annulée:hover, .stb.s-Annulée.on, .stb.s-Injoignable:hover, .stb.s-Injoignable.on { border-color:#dc3c3d; color:var(--red); background:var(--red-soft); }
-  .stb.s-Nouvelle:hover, .stb.s-Nouvelle.on { border-color:var(--brand); color:var(--brand); background:var(--brand-soft); }
-  .stb.on { box-shadow:inset 0 0 0 1px currentColor; }
   /* produits */
   .plist { display:grid; gap:10px; }
   .prow { display:grid; grid-template-columns:64px minmax(0, 1fr) auto; gap:14px; align-items:center; padding:12px; animation:fade .25s ease both; }
@@ -235,6 +227,22 @@
   .live-row { padding:13px 0; } .live-n { margin:12px 0; }
   @media (max-width:1050px) { .e1 { grid-template-columns:1fr; } #dash .todo2 .acts { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (max-width:860px) { main:has(#dash:not([hidden])) { padding-top:20px; } .dh { margin-bottom:18px; } .e1, .e2 { grid-template-columns:minmax(0, 1fr); gap:18px; } .e1 { margin-bottom:18px; } .e2 { margin-top:18px; } #dash .c, #dash #live .card { padding:20px; } .ca .bigl b { font-size:42px; } #dash .todo2 .acts { gap:12px; } #dash .todo2 .act { padding:14px; flex-direction:column; align-items:flex-start; gap:10px; } #dash .todo2 .act .bub { width:38px; height:38px; } }
+  /* fiches de commande */
+  .ogrid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; margin-top:12px; } .ogrid .order { margin:0; padding:20px; gap:0; border-radius:22px; align-content:start; } .ogrid .empty { grid-column:1 / -1; }
+  .o-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; } .o-num { color:var(--muted); font-size:13px; } .o-top h3 { margin:2px 0 0; font-size:18px; overflow-wrap:anywhere; } .o-tags { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex:none; }
+  .o-st { border-radius:99px; padding:4px 11px; font-size:13px; font-weight:700; color:#fff; } .b-Nouvelle { background:#2563eb; } .b-Confirmée { background:#f2b705; color:#1f1600; } .b-Livrée { background:#0b8a4b; } .b-Annulée { background:#dc2626; } .b-Injoignable { background:#6b7280; } .o-via { background:#e6edf8; color:#14284b; border-radius:99px; padding:3px 10px; font-size:12px; font-weight:600; }
+  .o-l { margin:12px 0 0; display:grid; gap:3px; overflow-wrap:anywhere; } .o-m { color:var(--muted); margin:3px 0 0; overflow-wrap:anywhere; }
+  .o-l b, #bon .r { white-space:nowrap; }
+  .o-in { display:grid; grid-template-columns:150px minmax(0, 1fr); gap:10px; margin-top:14px; } .o-in label { font-size:13px; font-weight:600; color:var(--muted); min-width:0; } .o-in input { display:block; width:100%; margin-top:5px; height:44px; border:1px solid #d5dbe5; border-radius:13px; padding:0 13px; font:inherit; font-size:16px; font-weight:400; color:#111827; background:#fff; }
+  .o-b { display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; min-height:46px; padding:0 14px; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; border:1px solid transparent; } .o-b:focus-visible, .o-p button:focus-visible { outline:3px solid #93b4f5; outline-offset:2px; } .o-conf { border:2px solid #1faa59; color:#12803f; margin-top:14px; } .o-conf:hover { background:#effaf3; }
+  .o-3 { display:flex; gap:9px; margin-top:9px; } .o-3 > * { flex:1; } .o-call { background:var(--navy); color:#fff; } .o-wa { background:#1b9a50; color:#fff; } .o-3 .o-bon { flex:none; background:#fff; border-color:#d5dbe5; color:#111827; } .o-nop { align-self:center; color:var(--muted); font-size:13px; }
+  .o-p { display:flex; flex-wrap:wrap; gap:6px; margin-top:13px; } .o-p button { border:1px solid #d5dbe5; border-radius:99px; padding:7px 12px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; color:#111827; } .o-p button:not(.on) { background:#fff; } .o-p button:not(.on):hover:not(:disabled) { background:#f3f4f6; } .o-p button.on { border-color:transparent; cursor:default; color:#fff; } .o-p button.b-Confirmée.on { color:#1f1600; }
+  .o-x { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; padding-top:12px; border-top:1px solid var(--line); }
+  @media (max-width:1100px) { .ogrid { grid-template-columns:minmax(0, 1fr); } } @media (max-width:480px) { .ogrid .order { padding:16px; } .o-in { grid-template-columns:112px minmax(0, 1fr); } .o-b { padding:0 10px; } }
+  /* bon de livraison */
+  #bon { position:fixed; inset:0; z-index:95; background:var(--bg); overflow:auto; padding:16px; } #bon .bb { max-width:720px; margin:0 auto 14px; display:flex; justify-content:space-between; gap:10px; } #bon article { max-width:720px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; } #bon .bh { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding-bottom:14px; } #bon .bh p, #bon .bg p { margin:2px 0; } #bon .r { text-align:right; } #bon .bg { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; } #bon h4 { margin:0 0 4px; font-size:12px; text-transform:uppercase; color:var(--muted); }
+  #bon table { width:100%; border-collapse:collapse; } #bon th, #bon td { padding:10px 4px; border-bottom:1px solid var(--line); text-align:left; } #bon th { font-size:12px; color:var(--muted); } #bon .tt td { border:0; font-size:18px; font-weight:800; } #bon .bs { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:64px; } #bon .bs p { border-top:1px solid #9ca3af; padding-top:8px; margin:0; }
+  @media print { body.bon > *:not(#bon) { display:none !important; } body.bon { overflow:visible !important; background:#fff; } #bon { position:static; padding:0; background:#fff; } #bon .bb { display:none; } #bon article { border:0; padding:0; max-width:none; } }
 </style>
 </head>
 <body>
@@ -256,7 +264,7 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
@@ -310,8 +318,6 @@ const HIDDEN = window.AEROSOIN_HIDDEN || [];
 const SITE = "https://aerosoin.github.io/";
 const STATUTS = ["Nouvelle", "Confirmée", "Livrée", "Annulée", "Injoignable"];
 const FREE = ["cotonou", "abomey-calavi", "calavi"];
-const STBTN = [["Confirmée", "Confirmer", "check"], ["Livrée", "Livrer", "box"], ["Annulée", "Annuler", "x"], ["Injoignable", "Injoignable", "phone"], ["Nouvelle", "Remettre à traiter", "refresh"]];
-const STDONE = { Confirmée: "Confirmée", Livrée: "Livrée", Annulée: "Annulée", Injoignable: "Injoignable", Nouvelle: "Nouvelle" };
 const TAGS = ["Nouveau", "Meilleure vente", "Idée cadeau", "Promo", "Spécial chaleur"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
@@ -414,7 +420,7 @@ $("#install").onclick = async () => {
 };
 async function load(msg) {
   try { const d = await call("data"); const CATS = window.AEROSOIN_CATS || {};
-    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: d.orders, reviews: d.reviews || [], carts: d.carts }; setVisits(d.visits); renderAll(); if (msg) toast("Données à jour"); }
+    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: d.orders, reviews: d.reviews || [], carts: d.carts }; setVisits(d.visits); renderAll(); syncExtra(); if (msg) toast("Données à jour"); }
   catch (e) { toast(e.message); }
 }
 function go(t) {
@@ -691,8 +697,89 @@ function smooth(pts) {
   return d;
 }
 
+// ---------- fiche d'une commande ----------
+// frais de livraison et note : gardés sur cet appareil tant que le Google Sheets ne les a pas confirmés
+let extra = (() => { try { return JSON.parse(store.get("aero_extra") || "{}") || {}; } catch { return {}; } })();
+const saveExtra = () => store.set("aero_extra", JSON.stringify(extra));
+const info = o => extra[o.number] || { fee: o.fee ?? null, note: o.note || "" };
+const toPay = o => o.total + (info(o).fee || 0);
+const canStore = () => DATA.orders.some(o => "fee" in o);   // programme Google v8
+const isFree = o => isCOD(o) && FREE.includes(String(o.city).trim().toLowerCase());
+const SRC_LABEL = { site: "", "ancien site": "Ancien site", relance: "🔁 Relance", "vente directe": "Vente directe", tiktok: "via TikTok", facebook: "via Facebook", instagram: "via Instagram", whatsapp: "via WhatsApp", google: "via Google", direct: "via Accès direct" };
+// provenance : celle de la commande, sinon celle de la visite qui a passé la commande
+function visitSources() {
+  const by = new Map(), first = new Map();
+  for (const v of DATA.visits || []) { const f = first.get(v[1]); if (!f || v[0] < f[0]) first.set(v[1], v); }
+  for (const v of DATA.steps || []) { const m = /^~cmd:(.+)$/.exec(String(v[4])), f = m && first.get(v[1]); if (f) by.set(m[1], f[4] || "Direct"); }
+  return by;
+}
+let srcMap = new Map();
+function srcLabel(o) { let s = String(o.source || "").trim(); if (!s || s === "site") s = srcMap.get(o.number) || ""; const k = s.toLowerCase(); return k in SRC_LABEL ? SRC_LABEL[k] : s ? "via " + s : ""; }
+const place = o => [o.city, o.district].filter(Boolean).join(", ") + (isCOD(o) ? "" : ", " + o.country);
+const delivText = o => !isCOD(o) ? "internationale (délai à confirmer)" : isFree(o) ? "aujourd'hui ou demain, gratuite" : o.city ? "par agence (24 à 72 h)" : "à préciser";
+const waUrl = (o, m) => `https://wa.me/${String(o.phone).replace(/\D/g, "")}?text=${encodeURIComponent(m)}`;
+const helloMsg = o => `Bonjour ${o.name}, c'est Aerosoin pour votre commande ${o.number}.`;
+function orderCard(o) {
+  const x = info(o), via = srcLabel(o), n = esc(o.number), tel = String(o.phone || "").replace(/\D/g, "");
+  return `<article class="card order" data-o="${n}">
+    <div class="o-top"><div><div class="o-num">${n} · ${new Date(o.date).toLocaleString("fr-FR")}</div><h3>${esc(o.name)}</h3></div>
+      <div class="o-tags"><span class="o-st b-${esc(o.status)}">${esc(o.status)}</span>${via ? `<span class="o-via">${esc(via)}</span>` : ""}</div></div>
+    <div class="o-l">${o.lines.map(l => `<div>${esc(l.product)} × ${l.quantity} — <b>${fcfa(l.total)}</b></div>`).join("")}${o.lines.length > 1 ? `<div>Total — <b>${fcfa(o.total)}</b></div>` : ""}</div>
+    <p class="o-m">${esc(place(o)) || "Adresse non renseignée"}</p>
+    <p class="o-m">Livraison : ${delivText(o)}${o.payment ? " · Paiement : " + esc(o.payment[0].toLowerCase() + o.payment.slice(1)) : ""}</p>
+    <div class="o-in"><label>Frais de livraison<input data-fee type="number" inputmode="numeric" min="0" placeholder="FCFA" value="${x.fee ?? ""}"></label>
+      <label>Note interne<input data-note maxlength="300" placeholder="Ex. rappeler à 17 h, livreur Koffi…" value="${esc(x.note)}"></label></div>
+    ${tel ? `<a class="o-b o-conf" data-wa="conf" target="_blank" rel="noopener" href="${esc(waUrl(o, clientMsgs(o)[0][2]))}">${icon("check")}Envoyer la confirmation WhatsApp</a>` : ""}
+    <div class="o-3">${tel ? `<a class="o-b o-call" href="tel:${esc(o.phone)}">${icon("phone")}Appeler</a><a class="o-b o-wa" target="_blank" rel="noopener" href="${esc(waUrl(o, helloMsg(o)))}">${icon("chat")}WhatsApp</a>` : `<span class="o-nop">Téléphone non renseigné</span>`}<button class="o-b o-bon" data-bon>${icon("list")}Bon</button></div>
+    <div class="o-p">${STATUTS.map(s => `<button class="b-none${s === o.status ? ` on b-${s}` : ""}" data-n="${n}" data-st="${s}"${s === o.status ? " disabled" : ""}>${s}</button>`).join("")}</div>
+    <div class="o-x"><a class="btn liv sm" data-wa="liv" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(courierMsg(o))}">${icon("truck")}Livreur</a>
+      ${tel ? `<details class="msgs"><summary class="btn ghost sm">Autres messages ▾</summary><div class="menu">${clientMsgs(o).slice(1).map(([t, d, m], i) => `<a data-wa="${i + 1}" target="_blank" rel="noopener" href="${esc(waUrl(o, m))}">${t}<small>${d}</small></a>`).join("")}</div></details>` : ""}
+      <button class="btn danger sm" data-del="${n}" style="margin-left:auto" title="Supprimer la commande">${icon("trash")}Supprimer</button></div></article>`;
+}
+function wireCards() {
+  $("#orders").querySelectorAll("[data-o]").forEach(el => {
+    const get = () => groups(DATA.orders).find(o => o.number === el.dataset.o), fee = el.querySelector("[data-fee]"), note = el.querySelector("[data-note]");
+    const save = () => {
+      const o = get(); if (!o) return; const x = info(o), f = fee.value.trim() === "" ? null : Math.max(0, Math.round(Number(fee.value))), t = note.value.trim();
+      if (Number.isNaN(f) || (f === x.fee && t === x.note)) return;
+      extra[o.number] = { fee: f, note: t }; saveExtra(); sendExtra(o.number, true);
+    };
+    fee.onchange = note.onchange = save;
+    // le message est refait au moment du clic : il tient compte des frais qu'on vient de taper
+    el.querySelectorAll("[data-wa]").forEach(a => a.addEventListener("click", () => { save(); const o = get(), k = a.dataset.wa; if (o) a.href = k === "liv" ? `https://wa.me/?text=${encodeURIComponent(courierMsg(o))}` : waUrl(o, clientMsgs(o)[k === "conf" ? 0 : +k][2]); }));
+    el.querySelector("[data-bon]").onclick = () => { save(); openBon(get()); };
+  });
+}
+async function sendExtra(number, tell) {
+  const x = extra[number]; if (!x) return;
+  if (!canStore()) { if (tell) toast("Gardé sur cet appareil. Installe la version 8 du programme Google pour le retrouver partout."); return; }
+  try {
+    await call("setOrderInfo", { number, ...x });
+    DATA.orders.filter(o => o.number === number).slice(0, 1).forEach(o => { o.fee = x.fee; o.note = x.note; });
+    if (extra[number] === x) { delete extra[number]; saveExtra(); }   // pas modifié entre-temps
+    if (tell) toast("Enregistré");
+  } catch (e) {
+    if (e.message === "Commande introuvable") { delete extra[number]; saveExtra(); }
+    if (tell) toast("Pas encore enregistré en ligne, gardé sur cet appareil : " + e.message);
+  }
+}
+async function syncExtra() { if (canStore()) for (const n of Object.keys(extra)) await sendExtra(n, false); }
+function openBon(o) {
+  const x = info(o), d = document.createElement("section"); d.id = "bon"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Bon de livraison"); d.tabIndex = -1;
+  d.innerHTML = `<div class="bb"><button class="btn ghost" data-close>← Commandes</button><button class="btn primary" data-print>Imprimer</button></div><article>
+    <div class="bh"><div><b style="font-size:24px">Aerosoin</b><p class="muted">aerosoin.github.io</p></div><div class="r"><b style="font-size:18px">Bon de livraison</b><p><b>${esc(o.number)}</b></p><p class="muted">${new Date(o.date).toLocaleDateString("fr-FR")}</p></div></div>
+    <div class="bg"><div><h4>Client</h4><p><b>${esc(o.name)}</b></p><p>${esc(o.phone)}</p></div><div><h4>Adresse de livraison</h4><p><b>${esc(place(o)) || "À préciser"}</b></p></div></div>
+    <table><thead><tr><th>Produit</th><th>Qté</th><th class="r">Total</th></tr></thead><tbody>${o.lines.map(l => `<tr><td><b>${esc(l.product)}</b></td><td>${l.quantity}</td><td class="r">${fcfa(l.total)}</td></tr>`).join("")}
+      <tr><td colspan="2">Frais de livraison</td><td class="r">${x.fee !== null ? fcfa(x.fee) : isFree(o) ? "Gratuite" : "À préciser"}</td></tr><tr class="tt"><td colspan="2">${isCOD(o) ? "Total à encaisser" : "Total (paiement avant l'envoi)"}</td><td class="r">${fcfa(toPay(o))}</td></tr></tbody></table>
+    <div class="bs"><p>Signature du livreur</p><p>Signature du client</p></div></article>`;
+  const close = () => { d.remove(); document.body.classList.remove("bon"); removeEventListener("keydown", key); }, key = e => { if (e.key === "Escape") close(); };
+  d.querySelector("[data-close]").onclick = close; d.querySelector("[data-print]").onclick = () => print(); addEventListener("keydown", key);
+  document.body.append(d); document.body.classList.add("bon"); d.focus();
+}
+
 // ---------- commandes ----------
 function renderOrders() {
+  srcMap = visitSources();
   const all = groups(DATA.orders);
   const counts = Object.fromEntries(STATUTS.map(x => [x, all.filter(o => o.status === x).length]));
   const q = search.toLowerCase();
@@ -704,25 +791,15 @@ function renderOrders() {
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="addSale">＋ Ajouter une vente</button><button class="btn ghost" id="exportO">${icon("dl")}Exporter (Excel)</button></div></div>
     <div class="toolbar"><div class="search">${icon("search")}<input id="search" placeholder="Nom, téléphone, produit, numéro…" value="${esc(search)}"></div></div>
     <div class="chips" style="margin-bottom:4px">${["Toutes", ...STATUTS].map(x => `<button data-s="${x}" class="${x === statusFilter ? "on" : ""}">${x} · ${x === "Toutes" ? all.length : counts[x]}</button>`).join("")}</div>
-    ${list.map(o => `<div class="card order">
-      <div class="row1"><div><b style="font-size:15px">${esc(o.number)}</b> <span class="muted small">· ${new Date(o.date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</span>${o.source === "relance" ? ` <span class="chip" style="background:#e8f0fe;color:#1a56db">🔁 Relance</span>` : ""}</div>
-        <span class="chip c-${esc(o.status)}">${esc(o.status)}</span></div>
-      ${o.lines.map(l => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(l.product)} <span class="muted">× ${l.quantity}</span></span><b style="white-space:nowrap">${fcfa(l.total)}</b></div>`).join("")}
-      ${o.lines.length > 1 ? `<div style="display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding-top:6px"><span>Total</span><b>${fcfa(o.total)}</b></div>` : ""}
-      <div class="muted">${esc(o.name)} · ${esc(o.city)}${o.country && o.country !== "Bénin" ? ", " + esc(o.country) : ""}${o.district ? " · " + esc(o.district) : ""}${o.payment ? " · " + esc(o.payment) : ""}</div>
-      <div class="actions"><details class="msgs"><summary class="btn wa sm">WhatsApp client ▾</summary><div class="menu">${clientMsgs(o).map(([t, d, m]) => `<a target="_blank" href="https://wa.me/${esc(String(o.phone).replace(/\D/g, ""))}?text=${encodeURIComponent(m)}">${t}<small>${d}</small></a>`).join("")}</div></details>
-        <a class="btn liv sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(courierMsg(o))}">${icon("truck")}Envoyer au livreur</a>
-        ${o.phone ? `<a class="btn ghost sm" href="tel:${esc(o.phone)}">${icon("phone")}Appeler</a>` : ""}
-        <button class="btn danger sm" data-del="${esc(o.number)}" style="margin-left:auto" title="Supprimer la commande">${icon("trash")}Supprimer</button></div>
-      <div class="stbtns">${STBTN.filter(([x]) => x !== "Nouvelle" || o.status !== "Nouvelle").map(([x, t, ic]) => `<button class="stb s-${x}${x === o.status ? " on" : ""}" data-n="${esc(o.number)}" data-st="${x}"${x === o.status ? " disabled" : ""}>${icon(ic)}${x === o.status ? STDONE[x] : t}</button>`).join("")}</div></div>`).join("") || `<div class="card empty">Aucune commande${statusFilter !== "Toutes" ? " « " + statusFilter + " »" : ""}.</div>`}
+    <div class="ogrid">${list.map(orderCard).join("") || `<div class="card empty">Aucune commande${statusFilter !== "Toutes" ? " « " + statusFilter + " »" : ""}.</div>`}</div>
     <details style="margin-top:16px"><summary class="muted" style="cursor:pointer">Importer un historique de commandes</summary>
       <input type="file" id="imp" accept=".json,application/json" style="margin-top:8px;max-width:100%"><div class="muted small">Fichier .json fourni par Claude. Les commandes déjà présentes sont ignorées.</div></details>`;
   $("#orders").querySelectorAll(".chips button").forEach(b => b.onclick = () => { statusFilter = b.dataset.s; renderOrders(); });
   const si = $("#search"); si.oninput = () => { search = si.value; const p = si.selectionStart; renderOrders(); const n = $("#search"); n.focus(); n.setSelectionRange(p, p); };
-  $("#orders").querySelectorAll(".stb[data-n]").forEach(b => b.onclick = async () => {
+  $("#orders").querySelectorAll(".o-p [data-n]").forEach(b => b.onclick = async () => {
     const n = b.dataset.n, st = b.dataset.st, ls = DATA.orders.filter(x => x.number === n), old = ls[0].status;
     if ((st === "Annulée") && !confirm(`Annuler la commande ${n} ?`)) return;
-    b.closest(".stbtns").querySelectorAll("button").forEach(x => x.disabled = true);
+    b.closest(".o-p").querySelectorAll("button").forEach(x => x.disabled = true);
     ls.forEach(l => l.status = st);
     try { await call("setStatus", { number: n, status: st }); toast(`${n} : ${st}`); }
     catch (e) { ls.forEach(l => l.status = old); toast(e.message); }
@@ -738,6 +815,7 @@ function renderOrders() {
       toast(e.message === "Action inconnue" ? "Suppression pas encore activée : il faut installer la nouvelle version du programme Google." : e.message);
     }
   });
+  wireCards();
   $("#exportO").onclick = exportOrders; $("#addSale").onclick = addSale;
   document.querySelectorAll(".msgs").forEach(d => d.addEventListener("toggle", () => { if (d.open) document.querySelectorAll(".msgs[open]").forEach(x => { if (x !== d) x.open = false; }); d.closest(".order").classList.toggle("menu-open", d.open); }));
   document.addEventListener("click", e => { if (!e.target.closest(".msgs")) document.querySelectorAll(".msgs[open]").forEach(x => x.open = false); });
@@ -795,21 +873,25 @@ function addSale() {
 
 const firstName = n => String(n || "").trim().split(/\s+/)[0] || "";
 const isCOD = o => !o.country || o.country === "Bénin";
+function feeLines(o) {
+  const f = info(o).fee;
+  return f !== null ? `Frais de livraison : ${fcfa(f)}\nTotal à payer : ${fcfa(toPay(o))}` : isFree(o) ? `Livraison : gratuite\nTotal à payer : ${fcfa(o.total)}` : `Total : ${fcfa(o.total)}\nFrais de livraison : à votre charge, nous vous indiquons le montant.`;
+}
 function clientMsgs(o) {
   const items = o.lines.map(l => `${l.product} × ${l.quantity}`).join(", "), p = firstName(o.name);
   return [
-    ["✅ Confirmer la commande", "Reçue, on fixe la livraison", `Bonjour ${p}, ici Aerosoin 👋\nNous avons bien reçu votre commande ${o.number} :\n${o.lines.map(l => `• ${l.product} × ${l.quantity} : ${fcfa(l.total)}`).join("\n")}\nTotal : ${fcfa(o.total)}\n${isCOD(o) ? "💵 Paiement à la livraison : vous payez seulement quand vous recevez votre colis." : `Paiement : ${o.payment || "à convenir ensemble"}`}\nQuand et où pouvons-nous vous livrer ?`],
-    ["🚚 Colis en route", "Le livreur arrive", `Bonjour ${p}, votre commande ${o.number} est en route 🚚\nNotre livreur va vous appeler.${isCOD(o) ? `\nMontant à payer à la réception : ${fcfa(o.total)}.` : ""}\nMerci de garder votre téléphone à portée de main 🙏`],
+    ["✅ Confirmer la commande", "Reçue, on fixe la livraison", `Bonjour ${p}, ici Aerosoin 👋\nNous avons bien reçu votre commande ${o.number} :\n${o.lines.map(l => `• ${l.product} × ${l.quantity} : ${fcfa(l.total)}`).join("\n")}\n${feeLines(o)}\n${isCOD(o) ? "💵 Paiement à la livraison : vous payez seulement quand vous recevez votre colis." : `Paiement : ${o.payment || "à convenir ensemble"}`}\nQuand et où pouvons-nous vous livrer ?`],
+    ["🚚 Colis en route", "Le livreur arrive", `Bonjour ${p}, votre commande ${o.number} est en route 🚚\nNotre livreur va vous appeler.${isCOD(o) ? `\nMontant à payer à la réception : ${fcfa(toPay(o))}.` : ""}\nMerci de garder votre téléphone à portée de main 🙏`],
     ["🙏 Merci + avis", "Après la livraison", `Merci ${p} pour votre achat chez Aerosoin ! 😊\nSi le produit vous plaît, laissez-nous un petit avis ici : ${SITE}#/p/${o.productId}\nNos nouveautés : ${SITE}`],
     ["📞 Client injoignable", "Après plusieurs appels", `Bonjour ${p}, ici Aerosoin. Nous avons essayé de vous joindre pour votre commande ${o.number} (${items}). Répondez-nous ici pour fixer la livraison 🙏`]];
 }
 function courierMsg(o) {
-  return `🚚 Livraison Aerosoin – ${o.number}\n\n👤 Client : ${o.name}\n📞 Téléphone : ${o.phone}\n📍 Lieu : ${o.city}${o.district ? ", " + o.district : ""}${o.country && o.country !== "Bénin" ? ", " + o.country : ""}\n📦 Articles : ${o.lines.map(l => `${l.product} × ${l.quantity}`).join(", ")}\n\n💰 ${isCOD(o) ? `À encaisser : ${fcfa(o.total)}` : "Déjà payé, rien à encaisser"}`;
+  return `🚚 Livraison Aerosoin – ${o.number}\n\n👤 Client : ${o.name}\n📞 Téléphone : ${o.phone}\n📍 Lieu : ${o.city}${o.district ? ", " + o.district : ""}${o.country && o.country !== "Bénin" ? ", " + o.country : ""}\n📦 Articles : ${o.lines.map(l => `${l.product} × ${l.quantity}`).join(", ")}\n\n💰 ${isCOD(o) ? `À encaisser : ${fcfa(toPay(o))}` : "Déjà payé, rien à encaisser"}`;
 }
 function todayBlock() {
   const all = groups(DATA.orders), d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const today = all.filter(o => new Date(o.date) >= d0), news = all.filter(o => o.status === "Nouvelle"), conf = all.filter(o => o.status === "Confirmée");
-  const cash = conf.filter(isCOD).reduce((n, o) => n + o.total, 0);
+  const cash = conf.filter(isCOD).reduce((n, o) => n + toPay(o), 0);
   const act = (attr, hot, ic, col, val, txt) => `<button class="act${hot ? " hot" : ""}" ${attr}><span class="bub" style="${col}">${icon(ic)}</span><span><b>${val}</b><span>${txt}</span></span></button>`, pl = (n, one, many) => n > 1 ? many : one, ca = toRelaunch().length;
   return `<div class="acts">
     ${act('data-today="Nouvelle"', news.length, "phone", "background:#e8f1ff;color:#1f6feb", news.length, pl(news.length, "commande à appeler", "commandes à appeler"))}
@@ -821,8 +903,9 @@ function csv(rows) { return "\ufeff" + rows.map(r => r.map(v => { const t = Stri
 function download(name, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const today = () => new Date().toISOString().slice(0, 10);
 function exportOrders() {
-  const rows = [["Numéro", "Date", "Statut", "Produit", "Quantité", "Prix unitaire", "Total", "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement"]];
-  DATA.orders.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach(o => rows.push([o.number, new Date(o.date).toLocaleString("fr-FR"), o.status, o.product, o.quantity, o.unitPrice ?? "", o.total, o.name, o.phone, o.country, o.city, o.district, o.payment]));
+  const rows = [["Numéro", "Date", "Statut", "Produit", "Quantité", "Prix unitaire", "Total", "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement", "Frais de livraison", "Provenance", "Note"]];
+  const seen = new Set(); srcMap = visitSources();
+  DATA.orders.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach(o => { const one = !seen.has(o.number), x = info(o); seen.add(o.number); rows.push([o.number, new Date(o.date).toLocaleString("fr-FR"), o.status, o.product, o.quantity, o.unitPrice ?? "", o.total, o.name, o.phone, o.country, o.city, o.district, o.payment, one ? x.fee ?? "" : "", srcLabel(o).replace(/^via /, ""), one ? x.note : ""]); });
   download(`commandes-aerosoin-${today()}.csv`, csv(rows)); toast(`${DATA.orders.length} ligne(s) exportée(s)`);
 }
 

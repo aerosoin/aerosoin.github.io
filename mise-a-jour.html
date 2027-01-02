@@ -29,7 +29,7 @@
 </style>
 </head>
 <body>
-<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 7) – environ 4 minutes, à faire sur un ordinateur.</p></div></header>
+<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 8) – environ 3 minutes, à faire sur un ordinateur.</p></div></header>
 <main>
   <div class="status wait" id="st">⏳ Vérification de la version installée…</div>
 
@@ -55,6 +55,7 @@
 
   <div class="step"><div class="n">4</div><div>
     <h2>Autoriser l'ajout automatique</h2>
+    <p><b>Déjà fait pour la version 7 ? Passe directement à l'étape 5.</b></p>
     <p>En haut de l'éditeur, à côté de <span class="m">Exécuter</span> et <span class="m">Débogage</span>, ouvre la liste des fonctions et choisis <span class="m">activerAjoutAutomatique</span>. Clique ensuite sur <span class="m">Exécuter</span>.</p>
     <p>Google demande une autorisation : <span class="m">Examiner les autorisations</span> → ton compte → <span class="m">Paramètres avancés</span> → <span class="m">Accéder à … (non sécurisé)</span> → <span class="m">Autoriser</span>. C'est ton propre programme.</p>
     <p>En bas, tu dois voir « Ajout automatique activé ».</p>
@@ -86,8 +87,8 @@ async function check() {
     const d = await (await fetch(API + "?action=products&t=" + Date.now())).json();
     let attente = [];
     try { const f = await (await fetch("nouveaux-produits.json?t=" + Date.now())).json(); const la = new Set(d.products.map(p => p.id)); attente = (f.produits || []).filter(p => !la.has(p.id)).map(p => p.name); } catch (e) {}
-    if (d.version >= 7 && attente.length) { st.className = "status todo"; st.textContent = "🟠 La version 7 est installée, mais ce produit n'est pas encore arrivé : " + attente.join(", ") + ". Refais l'étape 4 (Exécuter puis Autoriser), attends 1 minute, puis vérifie de nouveau."; }
-    else if (d.version >= 7) { st.className = "status ok"; st.textContent = "✅ La version 7 est installée : les nouveaux produits s'ajoutent maintenant tout seuls, sans code admin."; }
+    if (d.version >= 8 && attente.length) { st.className = "status todo"; st.textContent = "🟠 La version 8 est installée, mais ce produit n'est pas encore arrivé : " + attente.join(", ") + ". Refais l'étape 4 (Exécuter puis Autoriser), attends 1 minute, puis vérifie de nouveau."; }
+    else if (d.version >= 8) { st.className = "status ok"; st.textContent = "✅ La version 8 est installée : les frais de livraison, les notes et la provenance des commandes sont enregistrés dans ton Google Sheets."; }
     else { st.className = "status todo"; st.textContent = "🟡 L'ancienne version tourne encore. Suis les étapes ci-dessous (si tu viens de le faire, attends 1 minute et vérifie de nouveau)."; }
   } catch (e) { st.className = "status todo"; st.textContent = "🟡 Impossible de vérifier pour le moment (connexion). Réessaie dans un instant."; }
 }

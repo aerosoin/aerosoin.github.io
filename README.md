@@ -16,3 +16,4 @@ Ajout automatique (programme v7) : un produit écrit dans `nouveaux-produits.jso
 - L'ancien dépôt `giscardgb-oss/aerosoin` ne fait plus que renvoyer vers la nouvelle adresse. NE PAS LE SUPPRIMER : les photos des produits du Google Sheets y sont encore, et le programme Google (v7) lit `nouveaux-produits.json` à cette ancienne adresse.
 - Nouveau produit : photos dans le nouveau dépôt, puis ajouter la même entrée dans `nouveaux-produits.json` des DEUX dépôts.
 - Retour en arrière : dans l'ancien dépôt, `git revert` du commit « Ancienne adresse : renvoi ».
+- Fiches de commande (programme v8) : frais de livraison et note interne passent par l'action `setOrderInfo` (colonnes « Frais de livraison » et « Note » de l'onglet Commandes). Tant que la v8 n'est pas installée, l'admin les garde sur l'appareil (`aero_extra`) et les envoie dès que possible. La provenance (TikTok…) vient de la commande, sinon de la visite qui l'a passée.
